@@ -1,22 +1,51 @@
-import { FlatCompat } from "@eslint/eslintrc";
-
-const compat = new FlatCompat({
-  // import.meta.dirname is available after Node.js v20.11.0
-  baseDirectory: import.meta.dirname,
-});
+import js from "@eslint/js";
+import nextPlugin from "@next/eslint-plugin-next";
+import reactPlugin from "eslint-plugin-react";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
+import sortKeysFix from "eslint-plugin-sort-keys-fix";
+import globals from "globals";
+import tseslint from "@typescript-eslint/eslint-plugin";
+import tsparser from "@typescript-eslint/parser";
 
 const eslintConfig = [
   {
     // global ignores applied across the whole project
-    ignores: ["node_modules/*", ".next/*", "out/*"],
+    ignores: ["node_modules/*", ".next/*", "out/*", "src/components/ui/*"],
   },
-  ...compat.config({
-    extends: ["next", "prettier"],
-    ignorePatterns: ["src/components/ui"],
-    plugins: ["simple-import-sort", "sort-keys-fix"],
+  js.configs.recommended,
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      parser: tsparser,
+      parserOptions: {
+        ecmaFeatures: {
+          jsx: true,
+        },
+      },
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        ...globals.es2021,
+      },
+    },
+    plugins: {
+      "@typescript-eslint": tseslint,
+      "@next/next": nextPlugin,
+      react: reactPlugin,
+      "simple-import-sort": simpleImportSort,
+      "sort-keys-fix": sortKeysFix,
+    },
     rules: {
+      ...tseslint.configs.recommended.rules,
+      ...reactPlugin.configs.recommended.rules,
+      ...reactPlugin.configs["jsx-runtime"].rules,
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs["core-web-vitals"].rules,
       "no-console": ["warn"],
-      "no-unused-vars": [
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
         "warn",
         {
           argsIgnorePattern: "^_",
@@ -25,6 +54,8 @@ const eslintConfig = [
       ],
       "prefer-arrow-callback": ["error"],
       "prefer-template": ["error"],
+      "react/react-in-jsx-scope": "off",
+      "react/prop-types": "off",
       "simple-import-sort/imports": [
         "warn",
         {
@@ -40,7 +71,12 @@ const eslintConfig = [
         },
       ],
     },
-  }),
+    settings: {
+      react: {
+        version: "detect",
+      },
+    },
+  },
 ];
 
 export default eslintConfig;

@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint . --config eslint.config.mjs --ext .js,.jsx,.ts,.tsx"
   },
   "dependencies": {
     "@radix-ui/react-dropdown-menu": "^2.1.16",

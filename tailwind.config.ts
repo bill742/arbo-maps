@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   content: [
@@ -8,15 +7,4 @@ export default {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   darkMode: "class",
-  plugins: [tailwindcssAnimate],
-  theme: {
-    extend: {
-      screens: {
-        lg: "976px",
-        md: "768px",
-        sm: "480px",
-        xl: "1440px",
-      },
-    },
-  },
 } satisfies Config;

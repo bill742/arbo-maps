@@ -6,5 +6,12 @@
   "files.associations": {
     "*.css": "tailwindcss"
   },
-  "python-envs.defaultEnvManager": "ms-python.python:system"
+  "cSpell.words": [
+    "autocapture",
+    "cookieless",
+    "DISPLAYNAME",
+    "JSDOCS",
+    "Nextdotjs",
+    "posthog"
+  ]
 }

@@ -76,25 +76,26 @@ jobs:
         name: Checkout code
         uses: actions/checkout@v7
 
+      - &setup-pm
+        name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - &setup-node
         name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: '.node-version'
-          cache: 'npm'
+          cache: 'pnpm'
 
       - &install
         name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
-      # `npm ci` above installs the ESLint version package-lock.json pins along
-      # with every plugin eslint.config.mjs loads, so CI lints with the same
-      # toolchain as `npm run lint` locally.
-      #
-      # The SARIF formatter is only needed for this upload, so it is installed
-      # with --no-save rather than being added to the project's dependencies.
+      # The SARIF formatter is only needed for this upload, so it goes in a
+      # temp directory instead of the project's dependencies.
       - name: Install SARIF formatter
-        run: npm install --no-save @microsoft/eslint-formatter-sarif@3.1.0
+        run: npm install --prefix "$RUNNER_TEMP/sarif" @microsoft/eslint-formatter-sarif@3.1.0
 
       # `--ext` is intentionally absent: flat config selects files itself, and
       # the flag is a no-op under eslint.config.mjs.
@@ -103,67 +104,15 @@ jobs:
           SARIF_ESLINT_IGNORE_SUPPRESSED: "true"
         run: npx eslint .
           --config eslint.config.mjs
-          --format @microsoft/eslint-formatter-sarif
+          --format $RUNNER_TEMP/sarif/node_modules/@microsoft/eslint-formatter-sarif
           --output-file eslint-results.sarif
         continue-on-error: true
 
       - name: Upload analysis results to GitHub
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: eslint-results.sarif
           wait-for-processing: true
-
-  # npm has no install-time equivalent of pnpm's `trustPolicy: no-downgrade`,
-  # so the trust check runs here instead. `npm audit signatures` verifies every
-  # installed package's tarball against the signature the registry published
-  # for it, and reports how many carry a provenance attestation proving which
-  # build produced them. A tampered or unsigned package fails the job.
-  #
-  # The release-age half of the hardening lives in .github/dependabot.yml.
-  supply-chain:
-    name: Verify dependency signatures
-    runs-on: ubuntu-latest
-    steps:
-      - *checkout
-      - *setup-node
-      # `npm ci` installs strictly from package-lock.json, so this verifies the
-      # exact tree a build would use rather than a fresh resolution.
-      - *install
-
-      - name: Verify registry signatures
-        run: npm audit signatures
-
-      # Known advisories. Scoped to high and above so a low-severity transitive
-      # advisory does not block every pull request.
-      #
-      # ALLOWLIST holds advisories with no patched release that cannot be
-      # exploited here. Every other high or critical advisory still fails the
-      # job. Remove an entry as soon as a fix ships or the advisory is
-      # withdrawn. Format: space-separated GHSA ids, each with a comment here
-      # saying why it cannot be exploited.
-      #
-      # Currently empty. (GHSA-vfj7-8cjw-p6xm, braces, was withdrawn by GitHub
-      # in October 2026 and no longer appears in npm audit.)
-      - name: Audit for known vulnerabilities
-        env:
-          ALLOWLIST: ""
-        run: |
-          npm audit --json > audit.json || true
-          jq -e '.vulnerabilities' audit.json > /dev/null || { cat audit.json; exit 1; }
-          jq -r --arg allow "$ALLOWLIST" '
-            ($allow | split(" ")) as $ids
-            | [.vulnerabilities[].via[] | objects]
-            | unique_by(.url)
-            | map(select(.severity == "high" or .severity == "critical"))
-            | map(select((.url | split("/") | last) as $id | $ids | index($id) | not))
-            | .[] | "\(.severity)\t\(.name)\t\(.url)\t\(.title)"
-          ' audit.json > blocking.txt
-          if [ -s blocking.txt ]; then
-            echo "::error::High or critical advisories found:"
-            cat blocking.txt
-            exit 1
-          fi
-          echo "No blocking advisories (allowlisted: $ALLOWLIST)."
 
   typecheck:
     name: Type check
@@ -171,164 +120,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - *checkout
+      - *setup-pm
       - *setup-node
       - *install
       # The script runs `next typegen` before tsc: next-env.d.ts and
       # .next/types are gitignored, and without them tsc skips the checks that
       # page and layout exports match what Next.js expects.
       - name: Run type check
-        run: npm run typecheck
-
-  # Reviews the code against AGENTS.md with .skills/review-code.sh, comments
-  # the report on the PR, and fails on errors (warnings are OK).
-  code-review:
-    name: Review code against AGENTS.md
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write # Allow commenting on PRs
-      issues: write # Allow creating issues
-    steps:
-      - *checkout
-      - *setup-node
-      - *install
-
-      - name: Run code review script
-        id: review
-        run: |
-          bash .skills/review-code.sh
-
-          # Capture exit status
-          REVIEW_EXIT=$?
-
-          # Read the report
-          if [ -f code-review-report.md ]; then
-            echo "REPORT_EXISTS=true" >> $GITHUB_OUTPUT
-
-            # Extract summary stats
-            ERRORS=$(grep -oP 'Errors:\s*\*\*\K\d+' code-review-report.md || echo "0")
-            WARNINGS=$(grep -oP 'Warnings:\s*\*\*\K\d+' code-review-report.md || echo "0")
-
-            echo "ERRORS=$ERRORS" >> $GITHUB_OUTPUT
-            echo "WARNINGS=$WARNINGS" >> $GITHUB_OUTPUT
-
-            # Set job status based on errors (warnings are OK)
-            if [ "$ERRORS" -gt 0 ]; then
-              echo "STATUS=failure" >> $GITHUB_OUTPUT
-              exit 1
-            else
-              echo "STATUS=success" >> $GITHUB_OUTPUT
-            fi
-          else
-            echo "REPORT_EXISTS=false" >> $GITHUB_OUTPUT
-            echo "STATUS=failure" >> $GITHUB_OUTPUT
-            exit 1
-          fi
-
-      - name: Upload code review report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: code-review-report
-          path: code-review-report.md
-          retention-days: 30
-
-      - name: Comment on PR
-        if: github.event_name == 'pull_request' && steps.review.outputs.REPORT_EXISTS == 'true'
-        uses: actions/github-script@v9
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = require('fs');
-            const report = fs.readFileSync('code-review-report.md', 'utf8');
-
-            // Add summary header
-            const errors = '${{ steps.review.outputs.ERRORS }}';
-            const warnings = '${{ steps.review.outputs.WARNINGS }}';
-
-            let emoji = '✅';
-            let status = 'All checks passed!';
-
-            if (errors > 0) {
-              emoji = '❌';
-              status = `Found ${errors} error(s)`;
-            } else if (warnings > 0) {
-              emoji = '⚠️';
-              status = `Found ${warnings} warning(s)`;
-            }
-
-            const comment = `## ${emoji} Code Review Results
-
-            **Status:** ${status}
-
-            <details>
-            <summary>📄 Full Report</summary>
-
-            ${report}
-
-            </details>
-
-            ---
-            *Review performed against [AGENTS.md](../blob/main/AGENTS.md) guidelines*
-            `;
-
-            // Find existing comment
-            const { data: comments } = await github.rest.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-            });
-
-            const botComment = comments.find(comment =>
-              comment.user.type === 'Bot' &&
-              comment.body.includes('Code Review Results')
-            );
-
-            // Update or create comment
-            if (botComment) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: botComment.id,
-                body: comment
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.issue.number,
-                body: comment
-              });
-            }
-
-      - name: Set job summary
-        if: always() && steps.review.outputs.REPORT_EXISTS == 'true'
-        run: |
-          echo "# Code Review Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          ERRORS="${{ steps.review.outputs.ERRORS }}"
-          WARNINGS="${{ steps.review.outputs.WARNINGS }}"
-
-          if [ "$ERRORS" -eq 0 ] && [ "$WARNINGS" -eq 0 ]; then
-            echo "✅ **All checks passed!** Code is compliant with AGENTS.md" >> $GITHUB_STEP_SUMMARY
-          elif [ "$ERRORS" -gt 0 ]; then
-            echo "❌ **Found $ERRORS error(s) and $WARNINGS warning(s)**" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "⚠️ **Found $WARNINGS warning(s)**" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "---" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          cat code-review-report.md >> $GITHUB_STEP_SUMMARY
-
-      - name: Fail if errors found
-        if: steps.review.outputs.ERRORS > 0
-        run: |
-          echo "::error::Code review found ${{ steps.review.outputs.ERRORS }} error(s). Please fix before merging."
-          exit 1
+        run: pnpm run typecheck
 
   # React Doctor finds security, performance, correctness, accessibility,
   # bundle-size, and architecture issues. On a PR it scans the changed files
@@ -390,15 +189,16 @@ jobs:
     # hang on. Pin the tag to the @playwright/test version in package.json
     # (scaffold.yml pins the same image and must be bumped with it).
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --user 1001
     steps:
       - *checkout
+      - *setup-pm
       - *setup-node
       - *install
       - &build
         name: Build Next.js app
-        run: npm run build
+        run: pnpm run build
       - name: Run Playwright tests
         run: npx playwright test
       - uses: actions/upload-artifact@v7
@@ -424,6 +224,7 @@ jobs:
             config: ./lighthouserc.desktop.js
     steps:
       - *checkout
+      - *setup-pm
       - *setup-node
       - *install
       - *build

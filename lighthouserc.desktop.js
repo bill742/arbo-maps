@@ -30,7 +30,7 @@ module.exports = {
         chromeFlags: "--no-sandbox --headless=new",
         preset: "desktop",
       },
-      startServerCommand: "npm run start",
+      startServerCommand: "pnpm run start",
       url: ["http://localhost:3000/"],
     },
     upload: {

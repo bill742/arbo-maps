@@ -73,11 +73,11 @@ export default defineConfig({
   ],
 
   /* Run your local server before starting the tests.
-     Use the production build (`npm run start`) so CI tests the built app
+     Use the production build (`pnpm run start`) so CI tests the built app
      rather than the on-demand Turbopack dev server. Locally,
-     reuseExistingServer lets a running `npm run dev` be reused. */
+     reuseExistingServer lets a running `pnpm run dev` be reused. */
   webServer: {
-    command: "npm run start",
+    command: "pnpm run start",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

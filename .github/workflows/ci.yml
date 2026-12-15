@@ -76,11 +76,14 @@ jobs:
         name: Checkout code
         uses: actions/checkout@v7
 
+      # Must run before setup-node: `cache: 'pnpm'` needs pnpm on the PATH.
+      # The version comes from package.json's packageManager, so CI runs the
+      # same pnpm as local installs. Pinned to a commit, not the movable tag,
+      # like react-doctor below; Dependabot (github-actions) proposes bumps.
       - &setup-pm
         name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - &setup-node
         name: Setup Node.js
         uses: actions/setup-node@v7
@@ -113,6 +116,41 @@ jobs:
         with:
           sarif_file: eslint-results.sarif
           wait-for-processing: true
+
+  # pnpm-workspace.yaml deliberately leaves `trustPolicy: no-downgrade` off, so
+  # the trust check runs here instead. `pnpm audit signatures` verifies every
+  # installed registry package against the signature its registry published.
+  # A tampered package, or one published unsigned by a registry that signs,
+  # fails the job. The release-age half of the hardening is
+  # `minimumReleaseAge` in pnpm-workspace.yaml and `cooldown` in dependabot.yml.
+  supply-chain:
+    name: Verify dependency signatures
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-pm
+      - *setup-node
+      # --frozen-lockfile installs strictly from pnpm-lock.yaml, so this
+      # verifies the exact tree a build would use.
+      - *install
+
+      - name: Verify registry signatures
+        run: pnpm audit signatures
+
+      # Known advisories, high and above, so a low-severity transitive advisory
+      # does not block every pull request.
+      #
+      # ALLOWLIST holds advisories with no patched release that cannot be
+      # exploited here. Format: space-separated GHSA ids, each with a comment
+      # here saying why it cannot be exploited. Remove an entry as soon as a
+      # fix ships or the advisory is withdrawn. Currently empty.
+      - name: Audit for known vulnerabilities
+        env:
+          ALLOWLIST: ""
+        run: |
+          ignore_args=()
+          for id in $ALLOWLIST; do ignore_args+=(--ignore "$id"); done
+          pnpm audit --audit-level high "${ignore_args[@]}"
 
   typecheck:
     name: Type check

@@ -13,7 +13,7 @@ Read the following to get the full context of the project:
 
 ## Project status
 
-Visual Budget lets users upload a CSV of budget data (expenses/revenue) and explore it as drill-down tables and charts. It's a modern rebuild of the [Visual Town Budget](https://github.com/goinvo/Visual-Town-Budget) idea. The product requirements live in `project-spec.md`. Read it before you build features.
+Arbo Maps lets users upload a CSV of budget data (expenses/revenue) and explore it as drill-down tables and charts. It's a modern rebuild of the [Visual Town Budget](https://github.com/goinvo/Visual-Town-Budget) idea. The product requirements live in `project-spec.md`. Read it before you build features.
 
 The repo is currently the **NextStarter** template (a marketing/landing-page starter) with **no budget features built yet**. Much of `src/` is starter scaffolding: header and footer, the privacy page, opt-in upsell/GitHub/analytics flags, and JSON-LD schema. Expect to replace or remove it as the app takes shape.
 

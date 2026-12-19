@@ -38,7 +38,7 @@ Not started
 
 ### 7.2 Pricing page — `feature/pricing`
 
-- [ ] `/pricing` with the plan comparison table. Reuse or replace the starter's upsell pieces if they still exist.
+- [ ] `/pricing` with the plan comparison table.
 
 ### 7.3 Checkout and billing — `feature/billing`
 

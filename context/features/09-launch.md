@@ -38,7 +38,7 @@ Not started
 
 - [ ] Landing page with screenshots or a live sample, the feature list and pricing.
 - [ ] Help: CSV format (phase 2), FAQ, how sharing and privacy work.
-- [ ] SEO: metadata, Open Graph image, sitemap (JSON-LD via `jsonLd()` in `src/lib/schema.ts`).
+- [ ] SEO: metadata, Open Graph image, sitemap. (JSON-LD was removed in phase 1; if structured data is added back, HTML-escape it for inline `<script>` tags.)
 
 ### 9.6 Production readiness — `chore/production`
 

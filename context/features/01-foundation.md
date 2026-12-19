@@ -11,8 +11,8 @@ Not started
 
 ## Decisions
 
-- **Starter scaffolding to remove or keep.** Candidates: upsell, GitHub links, email capture (`src/lib/email-capture.ts`), carousel (`src/components/ui/carousel.tsx`, `embla-carousel-react`), JSON-LD. Confirm each one before you delete it (`ai-interaction.md`: never delete files without clarification).
-- **Keep PostHog analytics and the `/privacy` page?** Recommended: keep both. Privacy text must later cover uploaded data (phase 6).
+- ✅ **Starter scaffolding (decided 2026-12-19).** Remove the upsell, GitHub link, carousel (`embla-carousel-react`) and JSON-LD. Keep email capture (`src/lib/email-capture.ts`) for a waiting list.
+- ✅ **PostHog analytics and `/privacy` (decided 2026-12-19).** Keep both. Privacy text must later cover uploaded data (phase 6).
 - **Brand direction.** Pick a palette and type pairing from the Dribbble collection in the spec. Record it as `@theme` tokens in `src/app/globals.css`.
 
 ## Sub-features
@@ -21,10 +21,10 @@ Not started
 
 - [ ] Remove the confirmed starter modules, components and env vars.
 - [ ] Update `.env.example`, `CLAUDE.md` and existing Playwright specs to match.
-- [ ] Replace the placeholder home page with a simple Arbo Maps landing page: what it does, and a "Try it" link to the explorer route.
 
 ### 1.2 App shell and navigation — `feature/app-shell`
 
+- [ ] Replace the placeholder home page with a simple Arbo Maps landing page: what it does, and a "Try it" link to `/explore`. (Moved from 1.1, since `/explore` is created here.)
 - [ ] Header with app name, main nav (Explore, CSV format docs) and theme toggle.
 - [ ] Footer trimmed to app links and privacy.
 - [ ] Route plan (placeholder pages are fine):

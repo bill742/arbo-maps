@@ -8,7 +8,6 @@ import {
 } from "@/lib/analytics";
 import { isEmailCaptureEnabled } from "@/lib/email-capture";
 import { privacyContactEmail } from "@/lib/privacy";
-import { isUpsellEnabled } from "@/lib/upsell";
 
 /**
  * Bump this whenever the substance of the notice changes — a new processor, a
@@ -16,7 +15,7 @@ import { isUpsellEnabled } from "@/lib/upsell";
  * rather than `new Date()`, which would claim the notice was revised today on
  * every single build.
  */
-const LAST_UPDATED = "7 November 2026";
+const LAST_UPDATED = "19 December 2026";
 
 export const metadata: Metadata = {
   alternates: {
@@ -58,8 +57,8 @@ Section.displayName = "Section";
  * Privacy notice.
  *
  * Everything here is derived from configuration rather than asserted: the
- * analytics section reads `lib/analytics.ts`, the purchase section reads
- * `lib/upsell.ts`. A deployment with analytics switched off genuinely collects
+ * analytics section reads `lib/analytics.ts`, the sign-up section reads
+ * `lib/email-capture.ts`. A deployment with analytics switched off genuinely collects
  * nothing, and this page says so instead of describing collection that is not
  * happening.
  *
@@ -100,7 +99,7 @@ const Privacy = () => {
               </li>
               <li>
                 {isEmailCaptureEnabled
-                  ? "There are no accounts here. The only form is the optional sign-up for updates, and it collects nothing but your email address."
+                  ? "There are no accounts here. The only form is the optional waiting-list sign-up, and it collects nothing but your email address."
                   : "There are no forms, accounts, or newsletter sign-ups here."}
               </li>
               <li>
@@ -135,11 +134,8 @@ const Privacy = () => {
                   &mdash; this site keeps no record of which country you read it
                   from. The lawful basis is legitimate interests: understanding
                   which pages people actually read, using the least identifying
-                  method available. Session recording is switched off, and so is
-                  general click tracking: the only click recorded is on the
-                  &ldquo;Get NextStarter Pro&rdquo; buy button, recorded the
-                  same way as a page view plus which of the page&rsquo;s two buy
-                  buttons was used.
+                  method available. Session recording and click tracking are
+                  both switched off.
                   {isEmailCaptureEnabled
                     ? " Signing up for updates and confirming your email are each counted the same way, along with which sign-up form you used; your email address is never sent to PostHog."
                     : ""}
@@ -217,44 +213,19 @@ const Privacy = () => {
             </p>
           </Section>
 
-          {isUpsellEnabled ? (
-            <Section id="purchases" title="If you buy NextStarter Pro">
-              <p>
-                Checkout is handled entirely by Polar, which acts as the
-                merchant of record for the sale. You leave this site to pay, and
-                the details you enter — your name, email address, billing
-                country and payment details — go to Polar, not to us. Payment
-                card details never reach this site.
-              </p>
-              <p>
-                Polar processes that information as a controller in its own
-                right for the purposes of taking payment, issuing invoices and
-                meeting its tax obligations, and its own privacy notice governs
-                it. We receive the order and the email address associated with
-                it so we can grant repository access and provide support.
-              </p>
-              <p>
-                The confirmation page you land on after paying is a static page.
-                It reads nothing from the address bar, so no order identifier is
-                ever passed on to analytics.
-              </p>
-            </Section>
-          ) : null}
-
           {isEmailCaptureEnabled ? (
-            <Section id="updates" title="If you sign up for updates">
+            <Section id="updates" title="If you join the waiting list">
               <p>
-                The sign-up form for NextStarter updates and the founding offer
-                collects your email address and nothing else. Submitting it
-                sends one email asking you to confirm; you are added to the list
-                only when you click the link in it. If you never do, we keep
-                nothing beyond the record of that one email in our email
-                provider&rsquo;s sending log.
+                The waiting-list sign-up form collects your email address and
+                nothing else. Submitting it sends one email asking you to
+                confirm; you are added to the list only when you click the link
+                in it. If you never do, we keep nothing beyond the record of
+                that one email in our email provider&rsquo;s sending log.
               </p>
               <p>
                 Once you confirm, we use your address only to email you about
-                NextStarter releases and offers. The lawful basis is your
-                consent, which you give by confirming.
+                {process.env.NEXT_PUBLIC_SITE_NAME}&rsquo;s launch and updates.
+                The lawful basis is your consent, which you give by confirming.
               </p>
               <p>
                 Addresses are stored with Resend, which sends those emails and
@@ -275,8 +246,7 @@ const Privacy = () => {
               <p>
                 We keep the correspondence so we can answer you and refer back
                 to it if you get in touch again. The lawful basis is legitimate
-                interests — replying to someone who has contacted us — or
-                performance of a contract where the email concerns an order.
+                interests — replying to someone who has contacted us.
               </p>
             </Section>
           ) : null}

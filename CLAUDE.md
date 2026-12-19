@@ -15,7 +15,7 @@ Read the following to get the full context of the project:
 
 Arbo Maps lets users upload a CSV of budget data (expenses/revenue) and explore it as drill-down tables and charts. It's a modern rebuild of the [Visual Town Budget](https://github.com/goinvo/Visual-Town-Budget) idea. The product requirements live in `project-spec.md`. Read it before you build features.
 
-The repo is currently the **NextStarter** template (a marketing/landing-page starter) with **no budget features built yet**. Much of `src/` is starter scaffolding: header and footer, the privacy page, opt-in upsell/GitHub/analytics flags, and JSON-LD schema. Expect to replace or remove it as the app takes shape.
+The repo is currently the **NextStarter** template (a marketing/landing-page starter) with **no budget features built yet**. Much of `src/` is starter scaffolding: header and footer, the privacy page and opt-in analytics and email-capture flags. The upsell, GitHub link, carousel and JSON-LD were removed in phase 1. Expect to replace or remove it as the app takes shape.
 
 Planned direction from the spec: a password-protected upload page, CSV→JSON conversion (the spec suggests a Python script), D3-style charts and tables with click-through drill-down that stays in sync between table and chart, search, CSV download, validation errors that point to the bad row or cell, dark and light themes, LTR/RTL support, and a freemium model with free and Pro tiers. Auth and storage aren't decided yet (Supabase is a candidate).
 
@@ -42,9 +42,8 @@ After React changes, run `npx react-doctor@latest --verbose --scope changed` and
 ## Architecture notes
 
 - **Next.js 16 App Router, React 19, TypeScript, Tailwind v4.** shadcn/ui primitives live in `src/components/ui`, which ESLint ignores. Use the `@/` path alias for `src/`. Before you write Next.js code, read the version-matched docs in `node_modules/next/dist/docs/`. `next.config.ts` sets `agentRules: false`, so Next won't regenerate AGENTS.md or CLAUDE.md.
-- **Opt-in features driven by env vars.** Modules in `src/lib/` read `NEXT_PUBLIC_*` variables and export an `is…Enabled` flag (`upsell.ts`, `analytics.ts`, `github.ts`, `privacy.ts`). If a variable is blank, the related UI and routes don't render. See `.env.example` for each variable.
+- **Opt-in features driven by env vars.** Modules in `src/lib/` read `NEXT_PUBLIC_*` variables and export an `is…Enabled` flag or a value (`analytics.ts`, `email-capture.ts`, `privacy.ts`). If a variable is blank, the related UI doesn't render. See `.env.example` for each variable.
 - **Analytics** is PostHog in cookieless mode, initialized in `src/instrumentation-client.ts`. The `/privacy` page builds its text from the same config in `src/lib/analytics.ts`, so change both together.
-- **JSON-LD** goes through `jsonLd()` in `src/lib/schema.ts`, which escapes `<`, `>` and `&` for inline `<script>` tags. Use it for any structured data.
 - **Themes** use `next-themes` through `src/components/theme-provider.tsx`.
 
 ## Code style (enforced by ESLint/Prettier)

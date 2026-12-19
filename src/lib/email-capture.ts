@@ -1,27 +1,17 @@
-import { isUpsellEnabled } from "@/lib/upsell";
-
 /**
- * Configuration for the "updates and founding offer" email capture shown on
- * the home page, `/pro`, and `/whats-new`.
+ * Configuration for the optional "join the waiting list" email capture.
  *
- * Email capture is a NextStarter Pro feature (Pro's waitlist / launch mode),
- * so in this free starter it exists only for the live marketing site. Two
- * things keep it out of anyone else's project:
- *
- * - It rides on the upsell flag. With no `NEXT_PUBLIC_PRO_URL` the form never
- *   renders and both server actions refuse every submission, even if the
- *   Resend settings are present.
- * - `.nextstarter/manifest.json` deletes the form, its server actions, and the
- *   `/updates/confirm` route when a project is scaffolded, so none of it ships
- *   in the template.
- *
- * This file stays behind in scaffolded projects only because `/privacy` reads
- * it to decide whether to describe sign-ups. There, it always evaluates false.
+ * Only the configuration exists so far: the form, its server actions and the
+ * confirmation route were removed when this project was scaffolded from
+ * NextStarter, and will be rebuilt when the waiting list is added. `/privacy`
+ * already reads this flag to decide whether to describe sign-ups, so with any
+ * value below missing it evaluates false and the notice says there are no
+ * forms.
  *
  * Sign-up is double opt-in. Submitting the form only sends a confirmation
- * email; the address becomes a Resend Contact in one Segment (what Resend
- * called an Audience before November 2025) when its owner clicks through.
- * Nothing is stored before then, so there is no database to run.
+ * email; the address becomes a Resend Contact in one Segment when its owner
+ * clicks through. Nothing is stored before then, so there is no database to
+ * run.
  *
  * Every value here is server-only on purpose: nothing may reach the client
  * bundle. Read them from server components and server actions only.
@@ -35,7 +25,7 @@ export const resendSegmentId = process.env.RESEND_SEGMENT_ID || "";
 
 /**
  * Sender for the confirmation email, on a domain verified in Resend, e.g.
- * `NextStarter <updates@nextstarter.app>`.
+ * `Arbo Maps <updates@example.com>`.
  */
 export const resendFrom = process.env.RESEND_FROM || "";
 
@@ -52,7 +42,6 @@ export const emailConfirmSecret = process.env.EMAIL_CONFIRM_SECRET || "";
  * showing a form that cannot send its confirmation email.
  */
 export const isEmailCaptureEnabled =
-  isUpsellEnabled &&
   resendApiKey.length > 0 &&
   resendSegmentId.length > 0 &&
   resendFrom.length > 0 &&

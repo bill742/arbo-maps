@@ -7,7 +7,6 @@ import Footer from "@/components/footer";
 import Header from "@/components/header";
 import SkipNav from "@/components/skip-nav";
 import { ThemeProvider } from "@/components/theme-provider";
-import { jsonLd, organizationSchema, websiteSchema } from "@/lib/schema";
 import { metadataBaseUrl } from "@/lib/utils";
 
 const geistSans = Geist({
@@ -85,19 +84,6 @@ const RootLayout = ({
           {children}
           <Footer />
         </ThemeProvider>
-        {/* JSON-LD — see lib/schema.ts */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: jsonLd(websiteSchema),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: jsonLd(organizationSchema),
-          }}
-        />
       </body>
     </html>
   );

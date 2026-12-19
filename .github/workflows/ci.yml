@@ -102,20 +102,34 @@ jobs:
 
       # `--ext` is intentionally absent: flat config selects files itself, and
       # the flag is a no-op under eslint.config.mjs.
+      # `--format` names sarif.js, not the package directory: ESLint 9 loads
+      # formatters as ES modules, which refuse directory imports.
+      # continue-on-error lets findings reach the upload; the last step still
+      # fails the job if ESLint did.
       - name: Run ESLint
+        id: eslint
         env:
           SARIF_ESLINT_IGNORE_SUPPRESSED: "true"
         run: npx eslint .
           --config eslint.config.mjs
-          --format $RUNNER_TEMP/sarif/node_modules/@microsoft/eslint-formatter-sarif
+          --format "$RUNNER_TEMP/sarif/node_modules/@microsoft/eslint-formatter-sarif/sarif.js"
           --output-file eslint-results.sarif
         continue-on-error: true
 
+      # Skipped when ESLint crashed before writing the file, so the job fails
+      # on ESLint's own error below rather than on a missing-file upload error.
       - name: Upload analysis results to GitHub
+        if: hashFiles('eslint-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: eslint-results.sarif
           wait-for-processing: true
+
+      - name: Fail if ESLint failed
+        if: steps.eslint.outcome == 'failure'
+        run: |
+          echo "::error::ESLint failed. See the Run ESLint step's log for the findings or the error."
+          exit 1
 
   # pnpm-workspace.yaml deliberately leaves `trustPolicy: no-downgrade` off, so
   # the trust check runs here instead. `pnpm audit signatures` verifies every

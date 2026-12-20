@@ -4,10 +4,7 @@
  * @returns A skip link anchor element
  */
 const SkipNav = () => (
-  <a
-    className="h-1px w-1px absolute top-auto -left-2500 overflow-hidden focus:static focus:h-auto focus:w-auto"
-    href="#main"
-  >
+  <a className="sr-only focus:not-sr-only" href="#main">
     Skip to main content
   </a>
 );

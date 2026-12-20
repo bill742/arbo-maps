@@ -86,7 +86,7 @@ const Privacy = () => {
 
         <div className="text-muted-foreground mt-12 space-y-12 leading-relaxed">
           <Section id="summary" title="The short version">
-            <ul className="list-disc space-y-2 pl-6">
+            <ul className="list-disc space-y-2 ps-6">
               <li>
                 There are no advertising or tracking cookies on this site.
               </li>
@@ -178,7 +178,7 @@ const Privacy = () => {
               requires consent under PECR, which exempts storage that is
               strictly necessary for a service you have requested.
             </p>
-            <ul className="list-disc space-y-2 pl-6">
+            <ul className="list-disc space-y-2 ps-6">
               <li>
                 <strong className="text-foreground">
                   Your light or dark theme choice

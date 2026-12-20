@@ -69,6 +69,7 @@ const RootLayout = ({
   return (
     <html
       lang="en"
+      dir="ltr"
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >

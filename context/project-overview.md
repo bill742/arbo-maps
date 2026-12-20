@@ -33,18 +33,19 @@ Budgets are hierarchical (fund → department → program → line item), but th
 
 ## ✨ Features
 
-| Feature                                    | Tier                | Phase                                         |
-| ------------------------------------------ | ------------------- | --------------------------------------------- |
-| 🌗 Light and dark mode, LTR and RTL        | Free                | [1](features/01-foundation.md)                |
-| 📄 CSV format docs and samples             | Free                | [2](features/02-csv-format-and-data-model.md) |
-| 📤 Upload, column mapping, row/cell errors | Free                | [3](features/03-import-and-validation.md)     |
-| 🥧 Synced table + chart drill-down         | Free                | [4](features/04-visualization.md)             |
-| 🔎 Search and CSV download                 | Free                | [5](features/05-search-and-export.md)         |
-| 🔐 Accounts and saved datasets             | Free (capped) / Pro | [6](features/06-auth-and-storage.md)          |
-| 💳 Plans, limits and billing               | —                   | [7](features/07-monetization.md)              |
-| 🎨 Color themes                            | Pro                 | [8](features/08-pro-features.md)              |
-| 🤖 AI summaries                            | Pro                 | [8](features/08-pro-features.md)              |
-| 🚀 Accessibility audit and launch          | —                   | [9](features/09-launch.md)                    |
+| Feature                                    | Tier                | Phase                                                                        |
+| ------------------------------------------ | ------------------- | ---------------------------------------------------------------------------- |
+| 🌗 Light and dark mode                     | Free                | [1](features/01-foundation.md)                                               |
+| 📄 CSV format docs and samples             | Free                | [2](features/02-csv-format-and-data-model.md)                                |
+| 📤 Upload, column mapping, row/cell errors | Free                | [3](features/03-import-and-validation.md)                                    |
+| ↔️ RTL display for a dataset's table/chart | Free                | [3](features/03-import-and-validation.md), [4](features/04-visualization.md) |
+| 🥧 Synced table + chart drill-down         | Free                | [4](features/04-visualization.md)                                            |
+| 🔎 Search and CSV download                 | Free                | [5](features/05-search-and-export.md)                                        |
+| 🔐 Accounts and saved datasets             | Free (capped) / Pro | [6](features/06-auth-and-storage.md)                                         |
+| 💳 Plans, limits and billing               | —                   | [7](features/07-monetization.md)                                             |
+| 🎨 Color themes                            | Pro                 | [8](features/08-pro-features.md)                                             |
+| 🤖 AI summaries                            | Pro                 | [8](features/08-pro-features.md)                                             |
+| 🚀 Accessibility audit and launch          | —                   | [9](features/09-launch.md)                                                   |
 
 Phases 1 to 5 form the **MVP**: it runs entirely in the browser, with no accounts or backend.
 
@@ -181,6 +182,7 @@ interface BudgetDataset {
   meta: {
     createdAt: string;
     currency?: string;
+    direction: "ltr" | "rtl"; // how the table and chart lay out; the site stays LTR
     levelNames: string[]; // ["Fund", "Department", "Program"]
     periods: string[]; // ["FY2024", "FY2025", "FY2026"]
     title: string;
@@ -227,6 +229,7 @@ erDiagram
         text slug UK
         text visibility "private | link"
         text theme
+        text direction "ltr | rtl"
         text_array periods
         text_array level_names
         int row_count
@@ -340,7 +343,7 @@ src/
 - 🧭 **Errors are a feature.** Every validation issue suggests a fix, and names the row and column when the problem is in a cell
 - 🔒 **Never trust the client.** Re-validate and check limits on the server
 - ♿ **Accessible by default.** The table is always an alternative to the chart; axe passes on every page
-- 🌍 **Direction-agnostic.** Logical CSS properties only, so RTL works everywhere
+- 🌍 **Direction-agnostic.** The site is English and LTR, but a dataset's table and chart can be RTL. Use logical CSS properties everywhere so any component works inside an RTL container
 - ✂️ **Spec first.** Don't build features that aren't in [`project-spec.md`](../project-spec.md)
 
 ## ❓ Open decisions
@@ -363,5 +366,6 @@ Clarifications of [`project-spec.md`](../project-spec.md), which is kept as writ
 - **"Converted via a Python script"** is open. The MVP recommendation is TypeScript in the browser, for instant errors and privacy. Python remains an option for large Pro files.
 - **"Pie charts"** become a donut for the current level, with an optional sunburst and trend chart (confirm in phase 4).
 - **"Download a copy of the CSV"** means both the original file and an export of the current view (confirm in phase 5).
+- **"Support LTR and RTL layouts"** is read as a per-dataset display option: the table and chart can lay out right to left for RTL-language data. The site UI stays English and LTR, and there are no translations (decided 2026-12-20).
 - **"A limited number of free uploads"** is read as saved datasets at one time, not uploads per month (confirm in phase 7).
 - Spec typos to fix if you edit it: "Year ago" → "Years ago", "paticular", "flexibile", "monitize", "documentation to on".

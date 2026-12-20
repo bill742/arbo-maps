@@ -35,7 +35,7 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         isScrolled
           ? "border-border/50 bg-background/80 border-b shadow-sm backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
@@ -83,7 +83,7 @@ const Header = () => {
 
       {/* Animated border accent */}
       <div
-        className={`via-highlight absolute bottom-0 left-0 h-px bg-linear-to-r from-transparent to-transparent transition-opacity duration-300 ${
+        className={`via-highlight absolute inset-s-0 bottom-0 h-px bg-linear-to-r from-transparent to-transparent transition-opacity duration-300 ${
           isScrolled ? "w-full opacity-100" : "w-0 opacity-0"
         }`}
       />

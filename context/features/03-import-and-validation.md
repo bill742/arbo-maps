@@ -64,7 +64,7 @@ interface ValidationIssue {
 ### 3.4 Upload UI — `feature/upload-ui`
 
 - [ ] On `/explore`: drag-and-drop zone plus a file picker, with a skeleton while parsing.
-- [ ] Column mapping step: shows the detected roles with a preview of the first rows. Users can change roles and the order of levels.
+- [ ] Column mapping step: shows the detected roles with a preview of the first rows. Users can change roles and the order of levels, and choose the display direction (left to right by default, or right to left for RTL-language data). The choice is stored in `meta.direction`.
 - [ ] Error report: a table of issues (row, column, value, message), sorted by row. Highlight the bad cells in the preview. Offer a link to the CSV docs.
 - [ ] Toasts for success and failure.
 - [ ] Keep the current dataset in memory and in `sessionStorage` so a refresh doesn't lose it. (Persistent storage is phase 6.)

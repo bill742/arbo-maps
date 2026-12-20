@@ -2,12 +2,12 @@
 
 ## Status
 
-In progress (1.1 and 1.2 done)
+In progress (1.1 to 1.3 done)
 
 ## Goals
 
 - Turn the NextStarter template into the Arbo Maps app shell.
-- Set up the shared UI building blocks later phases rely on: layout, navigation, themes, RTL, toasts and loading skeletons.
+- Set up the shared UI building blocks later phases rely on: layout, navigation, themes, direction-ready components, toasts and loading skeletons.
 
 ## Decisions
 
@@ -37,17 +37,19 @@ In progress (1.1 and 1.2 done)
   - `/docs/csv-format` format documentation (phase 2)
 - [x] Responsive: desktop-first, usable on mobile (collapsed nav).
 
-### 1.3 Design tokens and themes — `feature/design-tokens`
+### 1.3 Design tokens and themes — `feature/design-tokens` ✅
 
-- [ ] Color, spacing, radius and type tokens in `@theme` in `globals.css`. Light and dark values.
-- [ ] Theme follows the system by default (existing `next-themes` setup).
-- [ ] Define a chart palette token set (8 to 12 categorical colors), checked for contrast in both modes. Phase 8 themes build on this.
+- [x] Color, spacing, radius and type tokens in `@theme` in `globals.css`. Light and dark values.
+- [x] Theme follows the system by default (existing `next-themes` setup).
+- [x] Define a chart palette token set (8 to 12 categorical colors), checked for contrast in both modes. Phase 8 themes build on this.
 
-### 1.4 RTL support — `feature/rtl`
+### 1.4 Direction-ready components — `feature/rtl`
 
-- [ ] Set `dir` on `<html>` (start with a config value or env var; per-dataset or locale switching can come later).
-- [ ] Audit existing components for physical properties (`ml-*`, `left-*`) and switch to logical ones.
-- [ ] Add a Playwright check that renders key pages with `dir="rtl"`.
+The site stays English and LTR. RTL is a per-dataset display option for the table and chart, built in phases 3 and 4 (decided 2026-12-20). This sub-feature makes the groundwork ready for it.
+
+- [x] Set `dir="ltr"` on `<html>` explicitly.
+- [x] Audit existing components for physical properties (`ml-*`, `left-*`) and switch to logical ones, so the same components work inside an RTL container.
+- [x] Fix the skip link, which was hidden by pushing it off the left edge.
 
 ### 1.5 Feedback primitives — `feature/ui-feedback`
 
@@ -57,14 +59,14 @@ In progress (1.1 and 1.2 done)
 
 ## Acceptance criteria
 
-- No starter-only UI remains. Every page renders in light, dark, LTR and RTL.
+- No starter-only UI remains. Every page renders in light and dark.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` pass. The react-doctor score does not drop.
 - Axe checks pass on every page.
 
 ## Tests
 
 - Update `home-page*.spec.ts` for the new landing page.
-- New `app-shell.spec.ts`: nav links, theme toggle, mobile nav, RTL render.
+- New `app-shell.spec.ts`: nav links, theme toggle, mobile nav, LTR document, skip link.
 
 ## Notes
 

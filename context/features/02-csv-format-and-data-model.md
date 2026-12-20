@@ -57,6 +57,7 @@ interface BudgetDataset {
   meta: {
     createdAt: string;
     currency?: string;
+    direction: "ltr" | "rtl"; // how the table and chart lay out; the site stays LTR
     levelNames: string[]; // ["Fund", "Department", "Program"]
     periods: string[]; // ["FY2024", "FY2025", "FY2026"]
     title: string;

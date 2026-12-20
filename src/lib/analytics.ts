@@ -14,7 +14,7 @@ export const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN || "";
 /**
  * Whether this deployment sends anything to PostHog.
  *
- * Like `isUpsellEnabled`, this is opt-in: with no key, PostHog never
+ * This is opt-in: with no key, PostHog never
  * initializes, the site makes no third-party requests, and `/privacy` says so
  * instead of describing collection that is not happening.
  */

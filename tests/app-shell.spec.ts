@@ -136,3 +136,20 @@ test.describe("Placeholder pages", () => {
     });
   }
 });
+
+test.describe("Document basics", () => {
+  test("Verify the document is left to right", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  });
+
+  test("Verify the skip link appears on focus", async ({ page }) => {
+    await page.goto("/");
+
+    // Focus it directly: WebKit, like Safari, skips links on Tab by default.
+    const skipLink = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skipLink).not.toBeInViewport();
+    await skipLink.focus();
+    await expect(skipLink).toBeInViewport();
+  });
+});

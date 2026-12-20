@@ -13,15 +13,15 @@ Not started
 
 ### 9.1 Accessibility audit — `chore/a11y-audit`
 
-- [ ] Axe on every route in light, dark, LTR and RTL.
+- [ ] Axe on every route in light and dark, and on the explorer with an RTL dataset.
 - [ ] Full keyboard pass: upload, column mapping, drill-down, search, export, billing.
 - [ ] Screen reader pass (VoiceOver) on the explorer.
 - [ ] Charts: the table is always available as an alternative; contrast of every theme palette.
 
-### 9.2 RTL and internationalization pass — `chore/rtl-pass`
+### 9.2 RTL dataset pass — `chore/rtl-pass`
 
-- [ ] Every screen checked in RTL, including charts, breadcrumbs, tooltips and number formats.
-- [ ] Decide whether UI text translation is in scope (the spec asks for RTL layout, not translations). Add to the spec first if yes.
+- [ ] The explorer checked with RTL datasets (Arabic and Hebrew samples): charts, breadcrumbs, tooltips, search results and number formats.
+- [ ] The site UI stays English and LTR; translations are out of scope (decided 2026-12-20).
 
 ### 9.3 Performance — `chore/performance`
 

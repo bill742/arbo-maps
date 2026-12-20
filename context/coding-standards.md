@@ -74,7 +74,7 @@ Example v4 configuration:
 - Use shadcn/ui components where applicable
 - No inline styles. Exception: `ImageResponse` files such as `opengraph-image.tsx`, which can only use inline styles
 - Dark and light modes via `next-themes` (`src/components/theme-provider.tsx`). The default follows the user's system setting
-- Support LTR and RTL layouts (per `project-spec.md`): prefer logical properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) over `ml-*`, `mr-*`, `left-*`, `right-*`
+- The site is English and LTR, but a dataset's table and chart can render RTL (per `project-spec.md`, see the spec notes in `project-overview.md`). Use logical properties everywhere so components work inside an RTL container: prefer (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) over `ml-*`, `mr-*`, `left-*`, `right-*`
 
 ## Data and Storage
 

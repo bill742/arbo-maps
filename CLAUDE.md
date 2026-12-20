@@ -17,7 +17,7 @@ Arbo Maps lets users upload a CSV of budget data (expenses/revenue) and explore 
 
 The repo is currently the **NextStarter** template (a marketing/landing-page starter) with **no budget features built yet**. Much of `src/` is starter scaffolding: header and footer, the privacy page and opt-in analytics and email-capture flags. The upsell, GitHub link, carousel and JSON-LD were removed in phase 1. Expect to replace or remove it as the app takes shape.
 
-Planned direction from the spec: a password-protected upload page, CSV→JSON conversion (the spec suggests a Python script), D3-style charts and tables with click-through drill-down that stays in sync between table and chart, search, CSV download, validation errors that point to the bad row or cell, dark and light themes, LTR/RTL support, and a freemium model with free and Pro tiers. Auth and storage aren't decided yet (Supabase is a candidate).
+Planned direction from the spec: a password-protected upload page, CSV→JSON conversion (the spec suggests a Python script), D3-style charts and tables with click-through drill-down that stays in sync between table and chart, search, CSV download, validation errors that point to the bad row or cell, dark and light themes, an RTL display option for dataset tables and charts (the site itself stays English and LTR), and a freemium model with free and Pro tiers. Auth and storage aren't decided yet (Supabase is a candidate).
 
 ## Commands
 

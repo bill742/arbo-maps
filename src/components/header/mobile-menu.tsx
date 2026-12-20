@@ -55,7 +55,7 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
 
       {/* Mobile menu panel */}
       <div
-        className={`border-border/50 bg-background/95 fixed top-0 right-0 z-50 flex h-screen w-70 flex-col border-l shadow-2xl backdrop-blur-md transition-transform duration-300 ease-out md:hidden ${
+        className={`border-border/50 bg-background/95 fixed inset-e-0 top-0 z-50 flex h-screen w-70 flex-col border-s shadow-2xl backdrop-blur-md transition-transform duration-300 ease-out md:hidden ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -80,7 +80,7 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
                 <NavLink
                   href={navItem.href}
                   onNavigate={onClose}
-                  className="text-foreground hover:bg-accent hover:text-primary flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-base font-medium transition-colors"
+                  className="text-foreground hover:bg-accent hover:text-primary flex w-full items-center justify-between rounded-lg px-4 py-3 text-start text-base font-medium transition-colors"
                 >
                   <span>{navItem.label}</span>
                   <span className="text-muted-foreground transition-transform group-hover:translate-x-1">

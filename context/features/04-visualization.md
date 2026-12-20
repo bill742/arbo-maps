@@ -35,6 +35,7 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 - [ ] A hook (for example, `src/lib/use-explorer-state.ts`) that reads and writes the path, period and type from the URL and resolves the current `BudgetNode`.
 - [ ] Breadcrumb component: Root > Fund > Department, each crumb clickable.
 - [ ] Period selector and expense/revenue switch.
+- [ ] The explorer area (breadcrumb, table, chart) renders inside a container with `dir` from `meta.direction`. The site header, footer and controls outside it stay LTR. A toggle in the explorer switches direction for the current dataset.
 
 ### 4.2 Drill-down table — `feature/budget-table`
 
@@ -65,7 +66,7 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 
 ## Layout
 
-- Desktop: chart and table side by side (chart at the start side, so it flips in RTL).
+- Desktop: chart and table side by side (chart at the start side, so it flips when the dataset is RTL).
 - Mobile: chart above the table, breadcrumb sticky.
 - Loading skeletons for the chart and table.
 

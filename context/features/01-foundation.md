@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress (1.1 done)
+In progress (1.1 and 1.2 done)
 
 ## Goals
 
@@ -13,7 +13,11 @@ In progress (1.1 done)
 
 - ✅ **Starter scaffolding (decided 2026-12-19).** Remove the upsell, GitHub link, carousel (`embla-carousel-react`) and JSON-LD. Keep email capture (`src/lib/email-capture.ts`) for a waiting list.
 - ✅ **PostHog analytics and `/privacy` (decided 2026-12-19).** Keep both. Privacy text must later cover uploaded data (phase 6).
-- **Brand direction.** Pick a palette and type pairing from the Dribbble collection in the spec. Record it as `@theme` tokens in `src/app/globals.css`.
+- ✅ **Brand direction (decided 2026-12-20).** **Forest**, from the [Dribbble collection](https://dribbble.com/bill1e57/collections/8013908-Visual-budget): deep green brand, lime accent, warm grays; Geist for all text (no serif). Starting values, to be tuned for contrast:
+  - Light: page `#F7F8F5`, brand `#1F5F3F`, accent `#8BC34A`
+  - Dark: page `#0F1712`, brand `#4CAF7A`, accent `#B5E06B`
+  - Chart palette (from the collection's treemap shot): `#7B6EF6`, `#5FD6A4`, `#4A9BE8`, `#F2C94C`, `#E8579A`, `#3BC4C9`, `#F08A6C`, `#B8D94A`
+  - The two other options are kept as Pro theme candidates in [phase 8](08-pro-features.md#81-color-themes--featurepro-themes).
 
 ## Sub-features
 
@@ -22,16 +26,16 @@ In progress (1.1 done)
 - [x] Remove the confirmed starter modules, components and env vars.
 - [x] Update `.env.example`, `CLAUDE.md` and existing Playwright specs to match.
 
-### 1.2 App shell and navigation — `feature/app-shell`
+### 1.2 App shell and navigation — `feature/app-shell` ✅
 
-- [ ] Replace the placeholder home page with a simple Arbo Maps landing page: what it does, and a "Try it" link to `/explore`. (Moved from 1.1, since `/explore` is created here.)
-- [ ] Header with app name, main nav (Explore, CSV format docs) and theme toggle.
-- [ ] Footer trimmed to app links and privacy.
-- [ ] Route plan (placeholder pages are fine):
+- [x] Replace the placeholder home page with a simple Arbo Maps landing page: what it does, and a "Try it" link to `/explore`. (Moved from 1.1, since `/explore` is created here.)
+- [x] Header with app name, main nav (Explore, CSV format docs) and theme toggle.
+- [x] Footer trimmed to app links and privacy.
+- [x] Route plan (placeholder pages are fine):
   - `/` landing
   - `/explore` upload and explore (phases 3 to 5)
   - `/docs/csv-format` format documentation (phase 2)
-- [ ] Responsive: desktop-first, usable on mobile (collapsed nav).
+- [x] Responsive: desktop-first, usable on mobile (collapsed nav).
 
 ### 1.3 Design tokens and themes — `feature/design-tokens`
 

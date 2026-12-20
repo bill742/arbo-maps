@@ -46,7 +46,7 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
     <>
       {/* Backdrop overlay */}
       <div
-        className={`fixed inset-0 z-40 bg-stone-900/50 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-40 bg-black/50 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
           isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
@@ -55,22 +55,20 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
 
       {/* Mobile menu panel */}
       <div
-        className={`fixed top-0 right-0 z-50 flex h-screen w-70 flex-col border-l border-stone-200/50 bg-white/95 shadow-2xl backdrop-blur-md transition-transform duration-300 ease-out md:hidden dark:border-stone-800/50 dark:bg-stone-950/95 ${
+        className={`border-border/50 bg-background/95 fixed top-0 right-0 z-50 flex h-screen w-70 flex-col border-l shadow-2xl backdrop-blur-md transition-transform duration-300 ease-out md:hidden ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         {/* Close button */}
-        <div className="flex shrink-0 items-center justify-between border-b border-stone-200/50 p-6 dark:border-stone-800/50">
-          <span className="font-serif text-lg font-bold text-stone-900 dark:text-stone-50">
-            Menu
-          </span>
+        <div className="border-border/50 flex shrink-0 items-center justify-between border-b p-6">
+          <span className="text-foreground text-lg font-bold">Menu</span>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-stone-200 transition-colors hover:bg-stone-50 dark:border-stone-800 dark:hover:bg-stone-900"
+            className="border-border hover:bg-accent flex h-10 w-10 items-center justify-center rounded-lg border transition-colors"
             aria-label="Close menu"
           >
-            <X className="h-5 w-5 text-stone-600 dark:text-stone-400" />
+            <X className="text-muted-foreground h-5 w-5" />
           </button>
         </div>
 
@@ -82,10 +80,10 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
                 <NavLink
                   href={navItem.href}
                   onNavigate={onClose}
-                  className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-base font-medium text-stone-900 transition-colors hover:bg-orange-50 hover:text-orange-700 dark:text-stone-100 dark:hover:bg-orange-950/30 dark:hover:text-orange-400"
+                  className="text-foreground hover:bg-accent hover:text-primary flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-base font-medium transition-colors"
                 >
                   <span>{navItem.label}</span>
-                  <span className="text-stone-400 transition-transform group-hover:translate-x-1 dark:text-stone-600">
+                  <span className="text-muted-foreground transition-transform group-hover:translate-x-1">
                     →
                   </span>
                 </NavLink>
@@ -96,7 +94,7 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
 
         {/* Mobile CTA */}
         {headerCta ? (
-          <div className="shrink-0 border-t border-stone-200/50 p-6 dark:border-stone-800/50">
+          <div className="border-border/50 shrink-0 border-t p-6">
             <Cta item={headerCta} onNavigate={onClose} />
           </div>
         ) : null}

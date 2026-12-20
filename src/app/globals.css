@@ -3,104 +3,115 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  /* Stone color palette */
-  --color-stone-50: #fafaf9;
-  --color-stone-100: #f5f5f4;
-  --color-stone-200: #e7e5e4;
-  --color-stone-300: #d6d3d1;
-  --color-stone-400: #a8a29e;
-  --color-stone-500: #78716c;
-  --color-stone-600: #57534e;
-  --color-stone-700: #44403c;
-  --color-stone-800: #292524;
-  --color-stone-900: #1c1917;
-  --color-stone-950: #0c0a09;
+/*
+ * Forest theme: the default Arbo Maps brand (deep green, lime highlight, warm
+ * grays). Values live here as plain variables so a future theme only has to
+ * override this block (see context/features/08-pro-features.md). Components
+ * use the Tailwind names in `@theme inline` below, never these directly.
+ *
+ * Contrast (WCAG 2.1, checked against background, card and accent):
+ * - foreground, muted-foreground and primary as text: at least 4.5:1
+ * - primary-foreground on primary: at least 4.5:1
+ * - highlight and every chart color against background: at least 3:1
+ */
+:root {
+  --am-background: #f7f8f5;
+  --am-foreground: #17201a;
+  --am-card: #ffffff;
+  --am-muted: #eef2ec;
+  --am-muted-foreground: #56625b;
+  --am-border: #d5ddd3;
+  --am-primary: #1f5f3f;
+  --am-primary-foreground: #ffffff;
+  --am-accent: #e7eee5;
+  --am-accent-foreground: #17201a;
+  --am-highlight: #699832;
+  --am-destructive: hsl(0, 72.2%, 50.6%);
+  --am-destructive-foreground: #ffffff;
 
-  /* Orange color palette */
-  --color-orange-50: #fff7ed;
-  --color-orange-100: #ffedd5;
-  --color-orange-200: #fed7aa;
-  --color-orange-300: #fdba74;
-  --color-orange-400: #fb923c;
-  --color-orange-500: #f97316;
-  --color-orange-600: #ea580c;
-  --color-orange-700: #c2410c;
-  --color-orange-800: #9a3412;
-  --color-orange-900: #7c2d12;
-  --color-orange-950: #431407;
-
-  /* White */
-  --color-white: #ffffff;
-
-  /* Other theme colors */
-  --color-background: #f5f5f4;
-  --color-foreground: hsl(222.2, 84%, 4.9%);
-  --color-card: #ffffff;
-  --color-card-foreground: hsl(222.2, 84%, 4.9%);
-  --color-popover: #ffffff;
-  --color-popover-foreground: hsl(222.2, 84%, 4.9%);
-  --color-primary: hsl(222.2, 47.4%, 11.2%);
-  --color-primary-foreground: hsl(210, 40%, 98%);
-  --color-secondary: hsl(210, 40%, 96.1%);
-  --color-secondary-foreground: hsl(222.2, 47.4%, 11.2%);
-  --color-muted: hsl(210, 40%, 96.1%);
-  --color-muted-foreground: hsl(215.4, 16.3%, 46.9%);
-  --color-accent: hsl(210, 40%, 96.1%);
-  --color-accent-foreground: hsl(222.2, 47.4%, 11.2%);
-  /* Darkened from hsl(0, 84.2%, 60.2%), which carried white text at 3.76:1 and
-     failed WCAG 2.1 AA. The destructive button prints white on this colour, so
-     it has to clear 4.5:1 on its own; this sits at 4.8:1. Nothing else read
-     this token, so the change is confined to that button. */
-  --color-destructive: hsl(0, 72.2%, 50.6%);
-  --color-destructive-foreground: hsl(210, 40%, 98%);
-  --color-border: hsl(214.3, 31.8%, 91.4%);
-  --color-input: hsl(214.3, 31.8%, 91.4%);
-  --color-ring: hsl(222.2, 84%, 4.9%);
-  --color-chart-1: hsl(12, 76%, 61%);
-  --color-chart-2: hsl(173, 58%, 39%);
-  --color-chart-3: hsl(197, 37%, 24%);
-  --color-chart-4: hsl(43, 74%, 66%);
-  --color-chart-5: hsl(27, 87%, 67%);
-  --radius: 0.5rem;
+  /* Chart palette, from the treemap shot in the Dribbble collection. Light
+     mode uses darker shades of the same hues so each clears 3:1. */
+  --am-chart-1: #7b6ef6;
+  --am-chart-2: #289d6c;
+  --am-chart-3: #338ee5;
+  --am-chart-4: #ad850d;
+  --am-chart-5: #e75397;
+  --am-chart-6: #2b989c;
+  --am-chart-7: #ea5e34;
+  --am-chart-8: #79941f;
 }
 
 .dark {
-  --color-background: hsl(222.2, 84%, 4.9%);
-  --color-foreground: hsl(210, 40%, 98%);
-  --color-card: hsl(222.2, 84%, 4.9%);
-  --color-card-foreground: hsl(210, 40%, 98%);
-  --color-popover: hsl(222.2, 84%, 4.9%);
-  --color-popover-foreground: hsl(210, 40%, 98%);
-  --color-primary: hsl(210, 40%, 98%);
-  --color-primary-foreground: hsl(222.2, 47.4%, 11.2%);
-  --color-secondary: hsl(217.2, 32.6%, 17.5%);
-  --color-secondary-foreground: hsl(210, 40%, 98%);
-  --color-muted: hsl(217.2, 32.6%, 17.5%);
-  --color-muted-foreground: hsl(215, 20.2%, 65.1%);
-  --color-accent: hsl(217.2, 32.6%, 17.5%);
-  --color-accent-foreground: hsl(210, 40%, 98%);
-  --color-destructive: hsl(0, 62.8%, 30.6%);
-  --color-destructive-foreground: hsl(210, 40%, 98%);
-  --color-border: hsl(217.2, 32.6%, 17.5%);
-  --color-input: hsl(217.2, 32.6%, 17.5%);
-  --color-ring: hsl(212.7, 26.8%, 83.9%);
-  --color-chart-1: hsl(220, 70%, 50%);
-  --color-chart-2: hsl(160, 60%, 45%);
-  --color-chart-3: hsl(30, 80%, 55%);
-  --color-chart-4: hsl(280, 65%, 60%);
-  --color-chart-5: hsl(340, 75%, 55%);
+  --am-background: #0f1712;
+  --am-foreground: #e8eee9;
+  --am-card: #162019;
+  --am-muted: #1a251e;
+  --am-muted-foreground: #9ba89f;
+  --am-border: #2a382f;
+  --am-primary: #4caf7a;
+  --am-primary-foreground: #0f1712;
+  --am-accent: #1e2b23;
+  --am-accent-foreground: #e8eee9;
+  --am-highlight: #b5e06b;
+  --am-destructive: hsl(0, 62.8%, 30.6%);
+  --am-destructive-foreground: #ffffff;
+
+  --am-chart-1: #7b6ef6;
+  --am-chart-2: #5fd6a4;
+  --am-chart-3: #4a9be8;
+  --am-chart-4: #f2c94c;
+  --am-chart-5: #e8579a;
+  --am-chart-6: #3bc4c9;
+  --am-chart-7: #f08a6c;
+  --am-chart-8: #b8d94a;
 }
 
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
+@theme inline {
+  /* Type: Geist for all text, Geist Mono for code and figures that need it.
+     The font variables are set on <html> in src/app/layout.tsx. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-  }
+  /* Colors (shadcn/ui names, so the components in src/components/ui work) */
+  --color-background: var(--am-background);
+  --color-foreground: var(--am-foreground);
+  --color-card: var(--am-card);
+  --color-card-foreground: var(--am-foreground);
+  --color-popover: var(--am-card);
+  --color-popover-foreground: var(--am-foreground);
+  --color-primary: var(--am-primary);
+  --color-primary-foreground: var(--am-primary-foreground);
+  --color-secondary: var(--am-muted);
+  --color-secondary-foreground: var(--am-foreground);
+  --color-muted: var(--am-muted);
+  --color-muted-foreground: var(--am-muted-foreground);
+  --color-accent: var(--am-accent);
+  --color-accent-foreground: var(--am-accent-foreground);
+  --color-highlight: var(--am-highlight);
+  --color-destructive: var(--am-destructive);
+  --color-destructive-foreground: var(--am-destructive-foreground);
+  --color-border: var(--am-border);
+  --color-input: var(--am-border);
+  --color-ring: var(--am-primary);
+
+  --color-chart-1: var(--am-chart-1);
+  --color-chart-2: var(--am-chart-2);
+  --color-chart-3: var(--am-chart-3);
+  --color-chart-4: var(--am-chart-4);
+  --color-chart-5: var(--am-chart-5);
+  --color-chart-6: var(--am-chart-6);
+  --color-chart-7: var(--am-chart-7);
+  --color-chart-8: var(--am-chart-8);
+}
+
+@theme {
+  /* Radius: a little rounder than Tailwind's defaults, as in the collection.
+     Spacing uses Tailwind's default scale (--spacing: 0.25rem). */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
 @layer base {

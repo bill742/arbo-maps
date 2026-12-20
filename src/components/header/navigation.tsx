@@ -15,7 +15,7 @@ const Navigation = () => {
           <li key={navItem.id}>
             <NavLink
               href={navItem.href}
-              className="text-sm font-medium text-stone-600 transition-colors hover:text-orange-800 dark:text-stone-400 dark:hover:text-orange-400"
+              className="text-muted-foreground hover:text-primary text-sm font-medium transition-colors"
             >
               {navItem.label}
             </NavLink>

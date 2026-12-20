@@ -52,6 +52,7 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 - [ ] Small slices (< 2%) grouped as "Other", expandable.
 - [ ] Accessible: each slice is focusable with a label; a visually hidden summary for screen readers. The table is the accessible alternative.
 - [ ] Uses the chart palette tokens from phase 1, with correct colors in dark mode.
+- [ ] Check the palette on real data. In light mode, `chart-2` (green) and `chart-6` (teal) are close in color after darkening for 3:1 contrast; keep them apart in slice order, or retune one, and check for color-blind safety.
 
 ### 4.4 Deep drill sync — `feature/drill-sync`
 

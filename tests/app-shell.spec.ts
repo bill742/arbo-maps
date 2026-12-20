@@ -75,6 +75,18 @@ test.describe("App shell navigation", () => {
     await expect(html).toHaveClass(/dark/);
   });
 
+  test("Verify pages render in Geist", async ({ page }) => {
+    await page.goto("/");
+
+    for (const selector of ["body", "h1"]) {
+      const fontFamily = await page
+        .locator(selector)
+        .first()
+        .evaluate((element) => getComputedStyle(element).fontFamily);
+      expect(fontFamily).toMatch(/Geist/);
+    }
+  });
+
   test("Verify one click leaves a dark system theme", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/explore");

@@ -17,19 +17,17 @@ const PlaceholderPage = ({ children, title }: PlaceholderPageProps) => {
   return (
     <div className="min-h-screen pt-16">
       <main className="mx-auto max-w-3xl px-6 py-24 md:py-32" id="main">
-        <h1 className="font-serif text-3xl font-bold text-stone-900 md:text-4xl dark:text-stone-50">
+        <h1 className="text-foreground text-3xl font-bold md:text-4xl">
           {title}
         </h1>
-        <div className="mt-6 text-lg leading-relaxed text-stone-600 dark:text-stone-300">
+        <div className="text-muted-foreground mt-6 text-lg leading-relaxed">
           {children}
         </div>
-        <p className="mt-6 text-sm text-stone-600 dark:text-stone-400">
-          Coming soon.
-        </p>
+        <p className="text-muted-foreground mt-6 text-sm">Coming soon.</p>
         <div className="mt-16">
           <Link
             href="/"
-            className="text-sm text-stone-600 underline transition-colors hover:text-orange-700 dark:text-stone-400 dark:hover:text-orange-400"
+            className="text-muted-foreground hover:text-primary text-sm underline transition-colors"
           >
             Back to the home page
           </Link>

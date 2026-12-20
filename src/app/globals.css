@@ -114,6 +114,29 @@
   --radius-2xl: 1.25rem;
 }
 
+/*
+ * Hover state for cards that are links or buttons (dataset cards, sample
+ * files). Static cards stay still, so nothing looks clickable that isn't.
+ */
+@utility card-interactive {
+  transition-duration: 200ms;
+  transition-property: border-color, box-shadow, translate;
+  transition-timing-function: ease-out;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
+      box-shadow: var(--shadow-md);
+      translate: 0 -2px;
+    }
+  }
+
+  &:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -122,5 +145,20 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+/*
+ * Respect "reduce motion": transitions and animations (skeleton pulse, hover
+ * lifts, toast slides) finish instantly instead of moving.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,0 +1,29 @@
+Type,Code,Ministry,Department,Program,Subprogram,Activity,2024-25,2025-26
+expense,10.1.1.1,Health,Public Health,Disease Prevention,Immunization,Childhood vaccines,412000000,431000000
+expense,10.1.1.2,Health,Public Health,Disease Prevention,Immunization,Adult vaccines,96000000,104000000
+expense,10.1.2.1,Health,Public Health,Disease Prevention,Screening,Cancer screening,151000000,158000000
+expense,10.1.3,Health,Public Health,Health Promotion,,,88000000,90500000
+expense,10.2.1.1,Health,Hospitals,Acute Care,Regional Hospitals,Operating grants,2410000000,2486000000
+expense,10.2.1.2,Health,Hospitals,Acute Care,Regional Hospitals,Equipment,310000000,295000000
+expense,10.2.2,Health,Hospitals,Mental Health,,,640000000,688000000
+expense,20.1.1.1,Education,Schools,Primary,Teacher Salaries,Classroom teachers,3820000000,3955000000
+expense,20.1.1.2,Education,Schools,Primary,Teacher Salaries,Support staff,710000000,736000000
+expense,20.1.2,Education,Schools,Secondary,,,3105000000,3190000000
+expense,20.2.1.1,Education,Higher Education,Universities,Operating Grants,Teaching,1640000000,1702000000
+expense,20.2.1.2,Education,Higher Education,Universities,Operating Grants,Research,920000000,958000000
+expense,20.2.2,Education,Higher Education,Student Aid,,,780000000,812000000
+expense,30.1.1.1,Transport,Roads,National Highways,Construction,New corridors,1150000000,1260000000
+expense,30.1.1.2,Transport,Roads,National Highways,Maintenance,Resurfacing,530000000,548000000
+expense,30.1.2,Transport,Roads,Road Safety,,,74000000,79000000
+expense,30.2.1,Transport,Rail,Passenger Services,,,860000000,890000000
+expense,30.2.2,Transport,Rail,Freight Infrastructure,,,410000000,455000000
+expense,40.1.1,Defence,Personnel,Salaries and Pensions,,,2950000000,3040000000
+expense,40.2.1,Defence,Equipment,Procurement,,,1880000000,2010000000
+expense,50.1,Debt Service,Interest Payments,,,,4210000000,4385000000
+revenue,R1.1,Income Tax,Personal Income Tax,,,,21400000000,22350000000
+revenue,R1.2,Income Tax,Corporate Income Tax,,,,6900000000,7120000000
+revenue,R2.1,Consumption Taxes,Value Added Tax,,,,9800000000,10150000000
+revenue,R2.2,Consumption Taxes,Excise Duties,Fuel,,,1650000000,1610000000
+revenue,R2.3,Consumption Taxes,Excise Duties,Tobacco and Alcohol,,,920000000,905000000
+revenue,R3.1,Non-tax Revenue,Fees and Licences,,,,640000000,668000000
+revenue,R3.2,Non-tax Revenue,Dividends from Public Enterprises,,,,410000000,385000000

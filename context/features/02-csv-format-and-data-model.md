@@ -2,7 +2,7 @@
 
 ## Status
 
-Not started
+In progress
 
 ## Goals
 
@@ -12,9 +12,9 @@ Not started
 
 ## Decisions
 
-- **Format shape.** Recommended: a "wide" format, described below. Confirm it before phase 3.
-- **Leaf-only vs explicit totals.** Recommended: the user supplies leaf rows only and the app computes the totals. Explicit subtotal rows are optional and are checked against the computed sum (a warning, not an error).
-- **Revenue and expenses in one file or two?** Recommended: one file with an optional `Type` column (`expense`/`revenue`). The explorer shows each type as its own tree.
+- ✅ **Format shape (decided 2026-12-20).** A "wide" format, described below.
+- ✅ **Leaf-only vs explicit totals (decided 2026-12-20).** The user supplies leaf rows only and the app computes the totals. Explicit subtotal rows are optional and are checked against the computed sum (a warning, not an error).
+- ✅ **Revenue and expenses in one file (decided 2026-12-20).** One file with an optional `Type` column (`expense`/`revenue`). The explorer shows each type as its own tree. Without a `Type` column, every row goes into one tree (`trees.all`), which suits non-budget data.
 
 ## Proposed CSV format
 
@@ -48,6 +48,7 @@ interface BudgetNode {
   id: string; // stable slug of the path, used in URLs
   level: number; // 0 = root
   name: string;
+  notes?: string;
   path: string[]; // names from the root to this node
   source?: { row: number }; // CSV row this node came from (leaf rows)
   values: Record<string, number>; // keyed by period
@@ -62,7 +63,8 @@ interface BudgetDataset {
     periods: string[]; // ["FY2024", "FY2025", "FY2026"]
     title: string;
   };
-  trees: Record<"expense" | "revenue" | "all", BudgetNode>;
+  // Only the trees the file has: expense and/or revenue (Type column), or all (no Type column)
+  trees: Partial<Record<"expense" | "revenue" | "all", BudgetNode>>;
 }
 ```
 
@@ -70,9 +72,24 @@ interface BudgetDataset {
 
 ### 2.1 Types and sample data — `feature/budget-types`
 
-- [ ] Add `src/types/budget.ts` with the model above (final names may change).
-- [ ] Add 3 sample CSVs in `public/samples/`: a small town budget, a national-level budget with deeper levels, and a non-government dataset (for example, a research grant). Include one RTL-language sample (Arabic or Hebrew labels).
-- [ ] Add one intentionally broken sample for testing errors.
+- [x] Add `src/types/budget.ts` with the model above, plus `ValidationIssue` (from the project overview).
+- [x] Add 4 sample CSVs in `public/samples/`, all fictional:
+  - `town-budget.csv`: a small town, 3 levels, revenue and expenses, a `Description` column, 3 fiscal years.
+  - `national-budget.csv`: a national budget, 5 levels, a `Code` column, rows that stop at different depths.
+  - `research-grant.csv`: a research grant with no `Type` column (one tree), a `Notes` column, and amounts written with `$` and thousands separators.
+  - `rtl-town-budget-arabic.csv`: a town budget with Arabic level names and headers, for RTL display.
+- [x] Add `broken-budget.csv`, with one mistake per row for phase 3's validator tests:
+
+  | Row | Mistake                                              | Expected issue |
+  | --- | ---------------------------------------------------- | -------------- |
+  | 3   | `Department` empty while `Program` is filled (a gap) | Error          |
+  | 4   | `about 5600000` in `FY2025`                          | Error          |
+  | 5   | `Type` is `spending`                                 | Error          |
+  | 6   | Same line item as row 2                              | Error          |
+  | 7   | No level names                                       | Error          |
+  | 8   | `1.596e7.2` in `FY2026`                              | Error          |
+
+  Row 2 is valid. Whether a duplicate is an error or a warning can change in 2.2.
 
 ### 2.2 Format rules — `feature/csv-rules`
 

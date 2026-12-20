@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress (1.1 to 1.3 done)
+In progress (1.1 to 1.5 built; 1.5 awaiting merge)
 
 ## Goals
 
@@ -43,7 +43,7 @@ In progress (1.1 to 1.3 done)
 - [x] Theme follows the system by default (existing `next-themes` setup).
 - [x] Define a chart palette token set (8 to 12 categorical colors), checked for contrast in both modes. Phase 8 themes build on this.
 
-### 1.4 Direction-ready components — `feature/rtl`
+### 1.4 Direction-ready components — `feature/rtl` ✅
 
 The site stays English and LTR. RTL is a per-dataset display option for the table and chart, built in phases 3 and 4 (decided 2026-12-20). This sub-feature makes the groundwork ready for it.
 
@@ -51,11 +51,11 @@ The site stays English and LTR. RTL is a per-dataset display option for the tabl
 - [x] Audit existing components for physical properties (`ml-*`, `left-*`) and switch to logical ones, so the same components work inside an RTL container.
 - [x] Fix the skip link, which was hidden by pushing it off the left edge.
 
-### 1.5 Feedback primitives — `feature/ui-feedback`
+### 1.5 Feedback primitives — `feature/ui-feedback` ✅
 
-- [ ] Add the shadcn/ui toast component (spec: toasts for actions) and mount its provider in the layout.
-- [ ] Add the shadcn/ui skeleton component.
-- [ ] Hover states and transition defaults for cards (respect `prefers-reduced-motion`).
+- [x] Add the shadcn/ui toast and mount it in the layout (spec: toasts for actions). shadcn has deprecated its own toast in favor of Sonner, so this uses Sonner.
+- [x] Add the shadcn/ui skeleton component.
+- [x] Hover states for cards that are links or buttons (`card-interactive` utility), and a global `prefers-reduced-motion` rule.
 
 ## Acceptance criteria
 

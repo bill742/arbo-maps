@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const NAV_LINKS = [
   { heading: "Explore", name: "Explore", path: "/explore" },
@@ -151,5 +151,33 @@ test.describe("Document basics", () => {
     await expect(skipLink).not.toBeInViewport();
     await skipLink.focus();
     await expect(skipLink).toBeInViewport();
+  });
+});
+
+test.describe("Feedback", () => {
+  test("Verify the toast region is mounted", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("region", { name: /Notifications/ })
+    ).toBeAttached();
+  });
+
+  const logoTransition = (page: Page) =>
+    page
+      .getByRole("banner")
+      .getByRole("link", { name: process.env.NEXT_PUBLIC_SITE_NAME })
+      .evaluate((element) =>
+        parseFloat(getComputedStyle(element).transitionDuration)
+      );
+
+  test("Verify transitions run by default", async ({ page }) => {
+    await page.goto("/");
+    expect(await logoTransition(page)).toBeGreaterThan(0.05);
+  });
+
+  test("Verify reduced motion turns transitions off", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    expect(await logoTransition(page)).toBeLessThan(0.001);
   });
 });

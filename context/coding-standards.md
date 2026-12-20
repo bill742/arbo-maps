@@ -85,7 +85,8 @@ Example v4 configuration:
 
 - Use try/catch in Server Actions
 - Return `{ success, data, error }` pattern from actions
-- Show user-friendly error messages. The spec calls for toast notifications; no toast library is installed yet, so use the shadcn/ui one when it's needed
+- Show user-friendly error messages. Use toasts for action feedback (per the spec): call `toast()` from `sonner`. The `<Toaster />` (shadcn/ui's Sonner wrapper, `src/components/ui/sonner.tsx`) is mounted in the root layout
+- Use `Skeleton` (`src/components/ui/skeleton.tsx`) for loading states, and the `card-interactive` utility for cards that are links or buttons. Motion is turned off globally for `prefers-reduced-motion`
 
 ## Testing
 

@@ -12,13 +12,11 @@ import { metadataBaseUrl } from "@/lib/utils";
 const geistSans = Geist({
   subsets: ["latin"],
   variable: "--font-geist-sans",
-  weight: ["400", "700"],
 });
 
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
-  weight: ["400", "700"],
 });
 
 const siteName = process.env.NEXT_PUBLIC_SITE_NAME;
@@ -69,10 +67,12 @@ const RootLayout = ({
   children: React.ReactNode;
 }>) => {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

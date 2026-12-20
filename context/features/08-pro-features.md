@@ -22,6 +22,9 @@ Not started
 ### 8.1 Color themes — `feature/pro-themes`
 
 - [ ] 4 to 6 themes as CSS custom property sets in `globals.css` (`[data-theme="..."]`), built on the phase 1 tokens.
+- Candidates from the phase 1 brand review (2026-12-20), runners-up to the default **Forest** theme. Values are starting points, before contrast tuning:
+  - **Night ledger:** navy base with a violet accent; lets the chart colors carry the page. Light: page `#F6F7FB`, brand `#1E2A44`, accent `#6C5CE7`. Dark: page `#121A2B`, brand `#2A3756`, accent `#9C8FF5`.
+  - **Olive night:** charcoal base with olive and lime; dark-first and bold. Light: page `#F5F5F0`, brand `#4D5A22`, accent `#9BCB3C`. Dark: page `#1C1D1A`, brand `#7A8C35`, accent `#B6E04E`.
 - [ ] Each palette checked for contrast and color-blind safety in light and dark modes.
 - [ ] Theme picker on the dataset settings; free users see a locked preview with an upgrade link.
 

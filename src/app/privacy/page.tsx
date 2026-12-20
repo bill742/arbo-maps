@@ -44,9 +44,7 @@ const Section = ({
   title: string;
 }) => (
   <section className="space-y-4" id={id}>
-    <h2 className="font-serif text-2xl font-bold text-stone-900 dark:text-stone-50">
-      {title}
-    </h2>
+    <h2 className="text-foreground text-2xl font-bold">{title}</h2>
     {children}
   </section>
 );
@@ -72,21 +70,21 @@ const Privacy = () => {
     <div className="min-h-screen pt-16">
       <main className="mx-auto max-w-3xl px-6 py-24 md:py-32" id="main">
         <div className="space-y-4">
-          <h1 className="font-serif text-3xl font-bold text-stone-900 md:text-4xl dark:text-stone-50">
+          <h1 className="text-foreground text-3xl font-bold md:text-4xl">
             Privacy
           </h1>
-          <p className="text-lg leading-relaxed text-stone-600 dark:text-stone-300">
+          <p className="text-muted-foreground text-lg leading-relaxed">
             This notice explains what {process.env.NEXT_PUBLIC_SITE_NAME}{" "}
             collects when you visit this site, why, and what you can do about
             it. It is written to the UK GDPR and the Privacy and Electronic
             Communications Regulations (PECR).
           </p>
-          <p className="text-sm text-stone-600 dark:text-stone-400">
+          <p className="text-muted-foreground text-sm">
             Last updated {LAST_UPDATED}
           </p>
         </div>
 
-        <div className="mt-12 space-y-12 leading-relaxed text-stone-600 dark:text-stone-400">
+        <div className="text-muted-foreground mt-12 space-y-12 leading-relaxed">
           <Section id="summary" title="The short version">
             <ul className="list-disc space-y-2 pl-6">
               <li>
@@ -182,7 +180,7 @@ const Privacy = () => {
             </p>
             <ul className="list-disc space-y-2 pl-6">
               <li>
-                <strong className="text-stone-900 dark:text-stone-200">
+                <strong className="text-foreground">
                   Your light or dark theme choice
                 </strong>{" "}
                 — kept in local storage so the site does not flash back to the
@@ -190,10 +188,8 @@ const Privacy = () => {
                 toggle.
               </li>
               <li>
-                <strong className="text-stone-900 dark:text-stone-200">
-                  A scroll position
-                </strong>{" "}
-                — kept in session storage when you click a navigation link that
+                <strong className="text-foreground">A scroll position</strong> —
+                kept in session storage when you click a navigation link that
                 points at a section of the home page, so the page can scroll to
                 it after loading. Your browser discards it when you close the
                 tab.
@@ -275,7 +271,7 @@ const Privacy = () => {
                 above, email{" "}
                 <a
                   href={`mailto:${privacyContactEmail}`}
-                  className="underline transition-colors hover:text-orange-700 dark:hover:text-orange-400"
+                  className="hover:text-primary underline transition-colors"
                 >
                   {privacyContactEmail}
                 </a>
@@ -290,7 +286,7 @@ const Privacy = () => {
                 href="https://ico.org.uk/make-a-complaint/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline transition-colors hover:text-orange-700 dark:hover:text-orange-400"
+                className="hover:text-primary underline transition-colors"
               >
                 ico.org.uk
               </a>
@@ -302,7 +298,7 @@ const Privacy = () => {
         <div className="mt-16">
           <Link
             href="/"
-            className="text-sm text-stone-600 underline transition-colors hover:text-orange-700 dark:text-stone-400 dark:hover:text-orange-400"
+            className="text-muted-foreground hover:text-primary text-sm underline transition-colors"
           >
             Back to the home page
           </Link>

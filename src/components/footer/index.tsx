@@ -11,25 +11,25 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-stone-200 bg-stone-50/50 dark:border-stone-800 dark:bg-stone-900/30">
+    <footer className="border-border bg-card/50 border-t">
       <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <div className="dark:to-coral-600 flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-orange-700 to-orange-600 shadow-sm dark:from-orange-600">
-              <div className="h-4 w-4 rounded-sm border-2 border-white/40" />
+            <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg shadow-sm">
+              <div className="border-primary-foreground/40 h-4 w-4 rounded-sm border-2" />
             </div>
-            <span className="font-serif text-lg font-bold text-stone-900 dark:text-stone-50">
+            <span className="text-foreground text-lg font-bold">
               {process.env.NEXT_PUBLIC_SITE_NAME}
             </span>
           </div>
-          <p className="max-w-md text-sm text-stone-600 dark:text-stone-400">
+          <p className="text-muted-foreground max-w-md text-sm">
             {process.env.NEXT_PUBLIC_SITE_META_DESCRIPTION}
           </p>
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 border-t border-stone-200 pt-8 dark:border-stone-800">
-          <div className="flex flex-col items-center justify-between gap-4 text-sm text-stone-600 md:flex-row dark:text-stone-400">
+        <div className="border-border mt-12 border-t pt-8">
+          <div className="text-muted-foreground flex flex-col items-center justify-between gap-4 text-sm md:flex-row">
             <p>
               © {currentYear} {process.env.NEXT_PUBLIC_SITE_NAME}. All rights
               reserved.
@@ -45,7 +45,7 @@ const Footer = () => {
                   <li key={navItem.id}>
                     <Link
                       href={navItem.href}
-                      className="transition-colors hover:text-orange-700 dark:hover:text-orange-400"
+                      className="hover:text-primary transition-colors"
                     >
                       {navItem.label}
                     </Link>
@@ -54,7 +54,7 @@ const Footer = () => {
                 <li>
                   <Link
                     href="/privacy"
-                    className="transition-colors hover:text-orange-700 dark:hover:text-orange-400"
+                    className="hover:text-primary transition-colors"
                   >
                     Privacy
                   </Link>

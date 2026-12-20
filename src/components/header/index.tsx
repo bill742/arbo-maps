@@ -37,7 +37,7 @@ const Header = () => {
     <header
       className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "border-b border-stone-200/50 bg-white/80 shadow-sm backdrop-blur-md dark:border-stone-800/50 dark:bg-stone-950/80"
+          ? "border-border/50 bg-background/80 border-b shadow-sm backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
@@ -58,12 +58,12 @@ const Header = () => {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-stone-200 transition-colors hover:bg-stone-50 md:hidden dark:border-stone-800 dark:hover:bg-stone-900"
+            className="border-border hover:bg-accent flex h-10 w-10 items-center justify-center rounded-lg border transition-colors md:hidden"
             aria-label="Open menu"
             aria-expanded={isMobileMenuOpen}
           >
             <svg
-              className="h-5 w-5 text-stone-600 dark:text-stone-400"
+              className="text-muted-foreground h-5 w-5"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -83,7 +83,7 @@ const Header = () => {
 
       {/* Animated border accent */}
       <div
-        className={`absolute bottom-0 left-0 h-px bg-linear-to-r from-transparent via-orange-500 to-transparent transition-opacity duration-300 ${
+        className={`via-highlight absolute bottom-0 left-0 h-px bg-linear-to-r from-transparent to-transparent transition-opacity duration-300 ${
           isScrolled ? "w-full opacity-100" : "w-0 opacity-0"
         }`}
       />

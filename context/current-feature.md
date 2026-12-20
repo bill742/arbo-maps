@@ -12,13 +12,13 @@ Decide before writing code:
 
 - [x] Starter scaffolding: remove the upsell, GitHub link, carousel and JSON-LD; keep email capture for a waiting list (decided 2026-12-19)
 - [x] Keep PostHog analytics and the `/privacy` page (decided 2026-12-19)
-- [ ] Brand direction: palette and type pairing from the Dribbble collection, recorded as `@theme` tokens
+- [x] Brand direction: **Forest** (deep green brand, lime accent, warm grays) with Geist for all text, no serif (decided 2026-12-20). Night ledger and Olive night are kept as Pro theme candidates in `features/08-pro-features.md`
 
 Sub-features (one branch and PR each):
 
 - [x] **1.1 Remove starter scaffolding** (`chore/remove-starter`, merged in [bill742/arbo-maps#21](https://github.com/bill742/arbo-maps/pull/21)): removed the upsell, GitHub link, carousel and JSON-LD and their env vars; kept email capture for a waiting list
-- [ ] **1.2 App shell and navigation** (`feature/app-shell`, in progress): landing page linking to `/explore` (moved from 1.1); header with nav (Explore, CSV format docs) and theme toggle; trimmed footer; placeholder routes `/`, `/explore`, `/docs/csv-format`; collapsed nav on mobile
-- [ ] **1.3 Design tokens and themes** (`feature/design-tokens`): color, spacing, radius and type tokens in `globals.css` for light and dark; system theme by default; 8 to 12 color chart palette checked for contrast
+- [x] **1.2 App shell and navigation** (`feature/app-shell`, merged in [bill742/arbo-maps#23](https://github.com/bill742/arbo-maps/pull/23)): landing page; header, mobile and footer nav to Explore and CSV format; placeholder `/explore` and `/docs/csv-format`; theme toggle fix for dark system themes
+- [ ] **1.3 Design tokens and themes** (`feature/design-tokens`, in progress): color, spacing, radius and type tokens in `globals.css` for light and dark; system theme by default; 8 to 12 color chart palette checked for contrast
 - [ ] **1.4 RTL support** (`feature/rtl`): `dir` on `<html>`; switch physical properties to logical ones; Playwright RTL check
 - [ ] **1.5 Feedback primitives** (`feature/ui-feedback`): shadcn/ui toast and skeleton; card hover states and transitions that respect `prefers-reduced-motion`
 
@@ -40,3 +40,4 @@ Acceptance criteria:
 - Project overview and phased roadmap added (`context/project-overview.md`, `context/features/`), [bill742/arbo-maps#20](https://github.com/bill742/arbo-maps/pull/20)
 - Fixed the ESLint SARIF step in CI, [bill742/arbo-maps#22](https://github.com/bill742/arbo-maps/pull/22)
 - 1.1: removed unused starter scaffolding, [bill742/arbo-maps#21](https://github.com/bill742/arbo-maps/pull/21)
+- 1.2: app shell navigation, landing page and placeholder routes, [bill742/arbo-maps#23](https://github.com/bill742/arbo-maps/pull/23)

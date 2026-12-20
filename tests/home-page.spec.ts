@@ -11,6 +11,21 @@ test.describe("Home page", () => {
     );
   });
 
+  test("Verify the landing page links to the explorer and CSV guide", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "Try it" })).toHaveAttribute(
+      "href",
+      "/explore"
+    );
+    await expect(
+      main.getByRole("link", { name: "How to format your CSV" })
+    ).toHaveAttribute("href", "/docs/csv-format");
+  });
+
   test("Verify the skip link has a main content target", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("main#main")).toHaveCount(1);

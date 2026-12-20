@@ -75,7 +75,7 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
         </div>
 
         {/* Navigation links */}
-        <nav className="flex-1 overflow-y-auto p-6">
+        <nav aria-label="Menu" className="flex-1 overflow-y-auto p-6">
           <ul className="space-y-2">
             {navigationItems.map((navItem) => (
               <li key={navItem.id}>

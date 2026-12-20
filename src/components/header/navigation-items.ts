@@ -5,14 +5,16 @@ export interface NavigationItem {
 }
 
 /**
- * Header navigation items, shown in the header on desktop and in the mobile
- * menu on small screens.
+ * Main navigation items, shown in the header on desktop, in the mobile menu on
+ * small screens, and in the footer. The logo links home, so there is no Home
+ * item.
  *
  * Route links (`/about`) render as anchors. Section links (`#features`) render
  * as buttons that smooth-scroll to the element with that id on the home page.
  */
 export const navigationItems: NavigationItem[] = [
-  { href: "/", id: 1, label: "Home" },
+  { href: "/explore", id: 1, label: "Explore" },
+  { href: "/docs/csv-format", id: 2, label: "CSV format" },
 ];
 
 /**

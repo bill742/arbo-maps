@@ -2,7 +2,7 @@
 
 ## Status
 
-Not started
+In progress (1.1 done)
 
 ## Goals
 
@@ -17,10 +17,10 @@ Not started
 
 ## Sub-features
 
-### 1.1 Remove starter scaffolding — `chore/remove-starter`
+### 1.1 Remove starter scaffolding — `chore/remove-starter` ✅
 
-- [ ] Remove the confirmed starter modules, components and env vars.
-- [ ] Update `.env.example`, `CLAUDE.md` and existing Playwright specs to match.
+- [x] Remove the confirmed starter modules, components and env vars.
+- [x] Update `.env.example`, `CLAUDE.md` and existing Playwright specs to match.
 
 ### 1.2 App shell and navigation — `feature/app-shell`
 

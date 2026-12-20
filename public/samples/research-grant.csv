@@ -1,0 +1,13 @@
+Category,Item,Notes,Year 1,Year 2,Year 3
+Personnel,Principal investigator,20% effort,"$38,000","$39,140","$40,315"
+Personnel,Postdoctoral researcher,Full time,"$62,000","$63,860","$65,775"
+Personnel,Graduate students,Two students,"$58,000","$59,740","$61,530"
+Fringe benefits,Faculty and staff,,"$27,700","$28,530","$29,385"
+Fringe benefits,Students,Health insurance,"$6,400","$6,590","$6,790"
+Equipment,Field sensors,,"$24,500",$0,$0
+Equipment,Computing cluster time,,"$8,000","$8,000","$8,000"
+Travel,Conferences,,"$4,500","$4,500","$6,000"
+Travel,Field site visits,,"$7,200","$7,200","$3,600"
+Materials and supplies,Lab consumables,,"$5,800","$6,000","$6,200"
+Publication costs,Open-access fees,,$0,"$3,000","$6,000"
+Indirect costs,Facilities and administration,Applied to direct costs,"$74,750","$70,700","$73,435"

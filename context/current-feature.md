@@ -1,6 +1,6 @@
 # Current Feature
 
-**Phase 1: Foundation and App Shell.** Turn the NextStarter template into the Arbo Maps app shell, with the shared UI building blocks later phases rely on. Full plan: [`features/01-foundation.md`](features/01-foundation.md).
+**Phase 2: CSV Format and Data Model.** Define a CSV format that is flexible but unambiguous, the JSON data model every table and chart reads, and user-facing format docs with sample files. Full plan: [`features/02-csv-format-and-data-model.md`](features/02-csv-format-and-data-model.md).
 
 ## Status
 
@@ -10,30 +10,29 @@ In progress
 
 Decide before writing code:
 
-- [x] Starter scaffolding: remove the upsell, GitHub link, carousel and JSON-LD; keep email capture for a waiting list (decided 2026-12-19)
-- [x] Keep PostHog analytics and the `/privacy` page (decided 2026-12-19)
-- [x] Brand direction: **Forest** (deep green brand, lime accent, warm grays) with Geist for all text, no serif (decided 2026-12-20). Night ledger and Olive night are kept as Pro theme candidates in `features/08-pro-features.md`
+- [x] Format shape (decided 2026-12-20): a "wide" format, with hierarchy text columns on the left (broadest first, up to 6 levels) and one numeric column per period
+- [x] Totals (decided 2026-12-20): users supply leaf rows only and the app computes parent totals. Optional subtotal rows are checked against the computed sum (a warning, not an error)
+- [x] Revenue and expenses (decided 2026-12-20): one file with an optional `Type` column (`expense`/`revenue`); the explorer shows each type as its own tree. Without a `Type` column, every row goes into one tree
+- [ ] What a blank value means: 0, or "no data" (decide in 2.2)
 
 Sub-features (one branch and PR each):
 
-- [x] **1.1 Remove starter scaffolding** (`chore/remove-starter`, merged in [bill742/arbo-maps#21](https://github.com/bill742/arbo-maps/pull/21)): removed the upsell, GitHub link, carousel and JSON-LD and their env vars; kept email capture for a waiting list
-- [x] **1.2 App shell and navigation** (`feature/app-shell`, merged in [bill742/arbo-maps#23](https://github.com/bill742/arbo-maps/pull/23)): landing page; header, mobile and footer nav to Explore and CSV format; placeholder `/explore` and `/docs/csv-format`; theme toggle fix for dark system themes
-- [x] **1.3 Design tokens and themes** (`feature/design-tokens`, merged in [bill742/arbo-maps#24](https://github.com/bill742/arbo-maps/pull/24)): Forest color tokens for light and dark with contrast checked, 8-color chart palette, radius scale, Geist for all text
-- [x] **1.4 Direction-ready components** (`feature/rtl`, merged in [bill742/arbo-maps#25](https://github.com/bill742/arbo-maps/pull/25)): the site stays English and LTR; logical properties so the phase 4 table and chart can render RTL per dataset (decided 2026-12-20)
-- [ ] **1.5 Feedback primitives** (`feature/ui-feedback`, in progress): shadcn/ui toast and skeleton; card hover states and transitions that respect `prefers-reduced-motion`
+- [ ] **2.1 Types and sample data** (`feature/budget-types`, in progress): `src/types/budget.ts`; sample CSVs in `public/samples/` (small town, national with deeper levels, non-government, one RTL-language sample); one intentionally broken sample
+- [ ] **2.2 Format rules** (`feature/csv-rules`): `src/lib/csv-format.ts` as the single source of truth for reserved columns, max levels and number formats; decide what blank values mean
+- [ ] **2.3 Format documentation page** (`feature/csv-docs`): `/docs/csv-format` with an annotated example, a rows-to-tree diagram, common errors and fixes, and sample downloads; a static server component
 
 Acceptance criteria:
 
-- No starter-only UI remains. Every page renders in light and dark
+- Every sample file is described correctly by the docs page
+- The data model covers multiple periods, revenue and expenses, up to 6 levels, and a display direction (`ltr`/`rtl`)
 - `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` pass; the react-doctor score does not drop
 - Axe checks pass on every page
 
 ## Notes
 
-- Tests: update `home-page*.spec.ts` for the new landing page; add `app-shell.spec.ts` (nav links, theme toggle, mobile nav, LTR document, skip link)
-- Keep `context/project-overview.md` and `CLAUDE.md` in step with any scaffolding removed
-- The waiting list is not in `project-spec.md`. Email capture is kept as configuration only; building the form needs adding to the spec first
-- Checked against `project-spec.md`: dark/light modes, LTR/RTL (read as a per-dataset display option, see the spec notes in `project-overview.md`), toasts, loading skeletons, hover states and smooth transitions are all in the spec's UI/UX section
+- Tests: `csv-docs.spec.ts` (page renders, sample download links return 200, axe passes)
+- No unit test runner yet. The parser and validator tests are a phase 3 question; ask before adding one
+- Checked against `project-spec.md`: CSV upload, multiple periods (years), expenses and revenue, drill-down levels and format documentation with samples are all in the spec
 
 ## History
 
@@ -43,3 +42,5 @@ Acceptance criteria:
 - 1.2: app shell navigation, landing page and placeholder routes, [bill742/arbo-maps#23](https://github.com/bill742/arbo-maps/pull/23)
 - 1.3: Forest design tokens and Geist typography, [bill742/arbo-maps#24](https://github.com/bill742/arbo-maps/pull/24)
 - 1.4: direction-ready components, RTL scoped to datasets, [bill742/arbo-maps#25](https://github.com/bill742/arbo-maps/pull/25)
+- 1.5: toast, skeleton and card feedback primitives, [bill742/arbo-maps#26](https://github.com/bill742/arbo-maps/pull/26)
+- **Phase 1 complete** (2026-12-20): foundation and app shell, [`features/01-foundation.md`](features/01-foundation.md)

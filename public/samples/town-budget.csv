@@ -1,0 +1,26 @@
+Type,Fund,Department,Program,Description,FY2024,FY2025,FY2026
+expense,General Fund,Public Works,Road Maintenance,Paving and pothole repair,1200000,1250000,1300000
+expense,General Fund,Public Works,Snow Removal,Plowing and salt,400000,380000,410000
+expense,General Fund,Public Works,Street Lighting,,210000,215000,222000
+expense,General Fund,Public Safety,Police,,2800000,2900000,3010000
+expense,General Fund,Public Safety,Fire and Rescue,,2100000,2160000,2240000
+expense,General Fund,Public Safety,Emergency Management,,95000,98000,102000
+expense,General Fund,Education,Elementary,Three elementary schools,5400000,5600000,5900000
+expense,General Fund,Education,Middle School,,3100000,3220000,3350000
+expense,General Fund,Education,Special Education,,1150000,1210000,1290000
+expense,General Fund,Library,,Main branch and outreach,640000,655000,672000
+expense,General Fund,Parks and Recreation,Parks Maintenance,,520000,535000,548000
+expense,General Fund,Parks and Recreation,Youth Programs,Summer camps and sports,180000,192000,205000
+expense,General Fund,General Government,Town Clerk,,210000,214000,221000
+expense,General Fund,General Government,Finance,,330000,341000,352000
+expense,Water and Sewer Fund,Water,Treatment,,880000,905000,940000
+expense,Water and Sewer Fund,Water,Distribution,,410000,425000,438000
+expense,Water and Sewer Fund,Sewer,Collection,,360000,372000,381000
+revenue,Taxes,Property Tax,,,14800000,15350000,15960000
+revenue,Taxes,Motor Vehicle Excise,,,950000,975000,990000
+revenue,State Aid,Education Aid,,,2400000,2480000,2560000
+revenue,State Aid,Unrestricted Aid,,,610000,615000,620000
+revenue,Fees and Permits,Building Permits,,,180000,175000,190000
+revenue,Fees and Permits,Recreation Fees,,,95000,101000,108000
+revenue,Water and Sewer Charges,Water Charges,,,1290000,1330000,1378000
+revenue,Water and Sewer Charges,Sewer Charges,,,360000,372000,381000

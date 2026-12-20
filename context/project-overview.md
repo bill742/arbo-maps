@@ -173,6 +173,7 @@ interface BudgetNode {
   id: string; // stable slug of the path, used in URLs
   level: number; // 0 = root
   name: string;
+  notes?: string;
   path: string[]; // names from the root to this node
   source?: { row: number }; // CSV row a leaf came from
   values: Record<string, number>; // keyed by period
@@ -187,7 +188,8 @@ interface BudgetDataset {
     periods: string[]; // ["FY2024", "FY2025", "FY2026"]
     title: string;
   };
-  trees: Record<"expense" | "revenue" | "all", BudgetNode>;
+  // Only the trees the file has: expense and/or revenue (Type column), or all (no Type column)
+  trees: Partial<Record<"expense" | "revenue" | "all", BudgetNode>>;
 }
 
 interface ValidationIssue {

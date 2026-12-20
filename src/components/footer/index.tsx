@@ -1,8 +1,11 @@
 import Link from "next/link";
 
+import { navigationItems } from "@/components/header/navigation-items";
+
 /**
  * Footer component for site-wide footer content
- * @returns Footer with the site name, description, copyright, and privacy link
+ * @returns Footer with the site name, description, app links, copyright, and
+ * privacy link
  */
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -36,12 +39,28 @@ const Footer = () => {
               from wherever data is collected, which on this site is every
               page — so it lives in the footer rather than the header nav.
             */}
-            <Link
-              href="/privacy"
-              className="transition-colors hover:text-orange-700 dark:hover:text-orange-400"
-            >
-              Privacy
-            </Link>
+            <nav aria-label="Footer">
+              <ul className="flex flex-wrap items-center gap-6">
+                {navigationItems.map((navItem) => (
+                  <li key={navItem.id}>
+                    <Link
+                      href={navItem.href}
+                      className="transition-colors hover:text-orange-700 dark:hover:text-orange-400"
+                    >
+                      {navItem.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    href="/privacy"
+                    className="transition-colors hover:text-orange-700 dark:hover:text-orange-400"
+                  >
+                    Privacy
+                  </Link>
+                </li>
+              </ul>
+            </nav>
           </div>
         </div>
       </div>

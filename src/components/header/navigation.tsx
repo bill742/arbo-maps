@@ -9,7 +9,7 @@ import { navigationItems } from "./navigation-items";
  */
 const Navigation = () => {
   return (
-    <nav className="hidden items-center gap-6 md:flex">
+    <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
       <ul className="hidden space-x-6 md:flex md:items-center">
         {navigationItems.map((navItem) => (
           <li key={navItem.id}>

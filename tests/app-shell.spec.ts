@@ -1,0 +1,126 @@
+/* eslint-disable no-console */
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const NAV_LINKS = [
+  { heading: "Explore", name: "Explore", path: "/explore" },
+  { heading: "CSV format", name: "CSV format", path: "/docs/csv-format" },
+];
+
+test.describe("App shell navigation", () => {
+  test("Verify the header nav reaches each page", async ({ page }) => {
+    await page.setViewportSize({ height: 900, width: 1280 });
+
+    for (const link of NAV_LINKS) {
+      await page.goto("/");
+      await page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: link.name })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`${link.path}$`));
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        link.heading
+      );
+    }
+  });
+
+  test("Verify the logo links home", async ({ page }) => {
+    await page.goto("/explore");
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: process.env.NEXT_PUBLIC_SITE_NAME })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("Verify the mobile menu opens, navigates and closes", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 812, width: 375 });
+    await page.goto("/");
+
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+
+    const openButton = page.getByRole("button", { name: "Open menu" });
+    await openButton.click();
+    await expect(openButton).toHaveAttribute("aria-expanded", "true");
+
+    await page
+      .getByRole("navigation", { name: "Menu" })
+      .getByRole("link", { name: "CSV format" })
+      .click();
+    await expect(page).toHaveURL(/\/docs\/csv-format$/);
+    await expect(openButton).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("Verify the footer links reach each page", async ({ page }) => {
+    for (const link of NAV_LINKS) {
+      await page.goto("/");
+      await page
+        .getByRole("navigation", { name: "Footer" })
+        .getByRole("link", { name: link.name })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`${link.path}$`));
+    }
+  });
+
+  test("Verify the theme toggle switches between light and dark", async ({
+    page,
+  }) => {
+    await page.goto("/explore");
+
+    const html = page.locator("html");
+    await expect(html).toHaveClass(/light/);
+    await page.locator("#themeToggle").click();
+    await expect(html).toHaveClass(/dark/);
+  });
+
+  test("Verify one click leaves a dark system theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/explore");
+
+    const html = page.locator("html");
+    const themeToggle = page.locator("#themeToggle");
+    await expect(html).toHaveClass(/dark/);
+    await expect(themeToggle).toHaveAttribute(
+      "aria-label",
+      "Switch to light mode"
+    );
+
+    await themeToggle.click();
+    await expect(html).toHaveClass(/light/);
+  });
+});
+
+test.describe("Placeholder pages", () => {
+  for (const link of NAV_LINKS) {
+    test(`Verify ${link.path} has metadata and no accessibility issues`, async ({
+      page,
+    }) => {
+      await page.goto(link.path);
+
+      console.log(`Checking ${link.path}`);
+
+      expect(await page.title()).toBe(
+        `${link.heading} | ${process.env.NEXT_PUBLIC_SITE_NAME}`
+      );
+      await expect(page.locator("main#main")).toHaveCount(1);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        /noindex/
+      );
+
+      const lightResults = await new AxeBuilder({ page }).analyze();
+      expect(lightResults.violations).toEqual([]);
+
+      const themeToggle = page.locator("#themeToggle");
+      await themeToggle.click();
+      await expect(page.locator("html")).toHaveClass(/dark/);
+      await themeToggle.blur();
+      await expect(page.getByRole("tooltip")).toHaveCount(0);
+
+      const darkResults = await new AxeBuilder({ page }).analyze();
+      expect(darkResults.violations).toEqual([]);
+    });
+  }
+});

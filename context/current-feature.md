@@ -16,8 +16,8 @@ Decide before writing code:
 
 Sub-features (one branch and PR each):
 
-- [ ] **1.1 Remove starter scaffolding** (`chore/remove-starter`, in progress): delete `src/lib/upsell.ts`, `src/lib/github.ts`, `src/lib/schema.ts`, `src/components/ui/carousel.tsx` and `embla-carousel-react`; remove their env vars from `.env.example` and CI; decouple email capture from the upsell flag; update `/privacy`, `CLAUDE.md` and the plan docs
-- [ ] **1.2 App shell and navigation** (`feature/app-shell`): landing page linking to `/explore` (moved from 1.1); header with nav (Explore, CSV format docs) and theme toggle; trimmed footer; placeholder routes `/`, `/explore`, `/docs/csv-format`; collapsed nav on mobile
+- [x] **1.1 Remove starter scaffolding** (`chore/remove-starter`, merged in [bill742/arbo-maps#21](https://github.com/bill742/arbo-maps/pull/21)): removed the upsell, GitHub link, carousel and JSON-LD and their env vars; kept email capture for a waiting list
+- [ ] **1.2 App shell and navigation** (`feature/app-shell`, in progress): landing page linking to `/explore` (moved from 1.1); header with nav (Explore, CSV format docs) and theme toggle; trimmed footer; placeholder routes `/`, `/explore`, `/docs/csv-format`; collapsed nav on mobile
 - [ ] **1.3 Design tokens and themes** (`feature/design-tokens`): color, spacing, radius and type tokens in `globals.css` for light and dark; system theme by default; 8 to 12 color chart palette checked for contrast
 - [ ] **1.4 RTL support** (`feature/rtl`): `dir` on `<html>`; switch physical properties to logical ones; Playwright RTL check
 - [ ] **1.5 Feedback primitives** (`feature/ui-feedback`): shadcn/ui toast and skeleton; card hover states and transitions that respect `prefers-reduced-motion`
@@ -38,3 +38,5 @@ Acceptance criteria:
 ## History
 
 - Project overview and phased roadmap added (`context/project-overview.md`, `context/features/`), [bill742/arbo-maps#20](https://github.com/bill742/arbo-maps/pull/20)
+- Fixed the ESLint SARIF step in CI, [bill742/arbo-maps#22](https://github.com/bill742/arbo-maps/pull/22)
+- 1.1: removed unused starter scaffolding, [bill742/arbo-maps#21](https://github.com/bill742/arbo-maps/pull/21)

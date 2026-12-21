@@ -18,8 +18,8 @@ Decide before writing code:
 Sub-features (one branch and PR each):
 
 - [x] **2.1 Types and sample data** (`feature/budget-types`, merged in [bill742/arbo-maps#27](https://github.com/bill742/arbo-maps/pull/27)): `src/types/budget.ts`; 4 fictional sample CSVs (town, national, research grant, Arabic RTL) and a broken sample
-- [ ] **2.2 Format rules** (`feature/csv-rules`, in progress): `src/lib/csv-format.ts` as the single source of truth for reserved columns, max levels and number formats; decide what blank values mean
-- [ ] **2.3 Format documentation page** (`feature/csv-docs`): `/docs/csv-format` with an annotated example, a rows-to-tree diagram, common errors and fixes, and sample downloads; a static server component
+- [x] **2.2 Format rules** (`feature/csv-rules`, merged in [bill742/arbo-maps#28](https://github.com/bill742/arbo-maps/pull/28)): `src/lib/csv-format.ts` as the single source of truth; blank amounts mean "no data"
+- [ ] **2.3 Format documentation page** (`feature/csv-docs`, in progress): `/docs/csv-format` with an annotated example, a rows-to-tree diagram, common errors and fixes, and sample downloads; a static server component
 
 Acceptance criteria:
 
@@ -45,3 +45,4 @@ Acceptance criteria:
 - 1.5: toast, skeleton and card feedback primitives, [bill742/arbo-maps#26](https://github.com/bill742/arbo-maps/pull/26)
 - **Phase 1 complete** (2026-12-20): foundation and app shell, [`features/01-foundation.md`](features/01-foundation.md)
 - 2.1: budget data model types and sample CSVs, [bill742/arbo-maps#27](https://github.com/bill742/arbo-maps/pull/27)
+- 2.2: CSV format rules, [bill742/arbo-maps#28](https://github.com/bill742/arbo-maps/pull/28)

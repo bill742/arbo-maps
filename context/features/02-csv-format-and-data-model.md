@@ -100,8 +100,8 @@ interface BudgetDataset {
 
 ### 2.3 Format documentation page — `feature/csv-docs`
 
-- [ ] `/docs/csv-format`: explains the columns with an annotated example, shows how rows become a tree (a small diagram), lists common errors and how to fix them, and links to the sample downloads.
-- [ ] Static server component. No client JS needed.
+- [x] `/docs/csv-format`: an annotated example table, how rows become a tree (totals computed from the example), optional columns, accepted amount formats, every rule with its severity and fix, sample downloads and file details. Now indexable.
+- [x] Static server component. No client JS needed. Everything rule-related comes from `src/lib/csv-format.ts`, which also gained a `fix` for each rule so phase 3's error messages can suggest the same fixes.
 
 ## Acceptance criteria
 

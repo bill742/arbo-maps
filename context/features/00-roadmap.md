@@ -31,15 +31,15 @@ Phases 1 to 5 form the **MVP**: a useful public tool without accounts. Phase 9 t
 
 ## Open decisions across the project
 
-| Decision                                               | Needed by | Notes                                                                                   |
-| ------------------------------------------------------ | --------- | --------------------------------------------------------------------------------------- |
-| Charting library (D3 modules vs a React chart library) | Phase 4   | Spec suggests D3. See phase 4.                                                          |
-| CSV conversion in Python vs TypeScript                 | Phase 3   | Spec suggests Python. In-browser TypeScript gives instant row/cell errors. See phase 3. |
-| Auth and storage provider (Supabase or other)          | Phase 6   | Don't add any auth/DB library before this.                                              |
-| Payments provider                                      | Phase 7   | Stripe is the usual default.                                                            |
-| Exact free and Pro limits                              | Phase 7   | Spec: 3 to 5 free uploads, a file size cap.                                             |
-| AI provider and cost controls                          | Phase 8   | Pro only.                                                                               |
-| Unit test runner for parser/validator logic            | Phase 3   | `coding-standards.md` says to ask before adding one.                                    |
+| Decision                                               | Needed by | Notes                                                             |
+| ------------------------------------------------------ | --------- | ----------------------------------------------------------------- |
+| Charting library (D3 modules vs a React chart library) | Phase 4   | Spec suggests D3. See phase 4.                                    |
+| ~~CSV conversion in Python vs TypeScript~~             | Phase 3   | ✅ Decided 2026-12-21: TypeScript in the browser with Papa Parse. |
+| Auth and storage provider (Supabase or other)          | Phase 6   | Don't add any auth/DB library before this.                        |
+| Payments provider                                      | Phase 7   | Stripe is the usual default.                                      |
+| Exact free and Pro limits                              | Phase 7   | Spec: 3 to 5 free uploads, a file size cap.                       |
+| AI provider and cost controls                          | Phase 8   | Pro only.                                                         |
+| ~~Unit test runner for parser/validator logic~~        | Phase 3   | ✅ Decided 2026-12-21: Vitest.                                    |
 
 ## Out of scope (for now)
 

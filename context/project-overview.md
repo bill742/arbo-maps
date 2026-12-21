@@ -297,8 +297,9 @@ Exact numbers and pricing are open. See [phase 7](features/07-monetization.md).
 | Themes      | [next-themes](https://github.com/pacocoursey/next-themes)                                | System default                                 |
 | Analytics   | [PostHog](https://posthog.com/docs) (cookieless)                                         | `src/instrumentation-client.ts`                |
 | Testing     | [Playwright](https://playwright.dev) + [axe-core](https://github.com/dequelabs/axe-core) | Chromium, Firefox, WebKit                      |
+| Unit tests  | [Vitest](https://vitest.dev)                                                             | Pure logic, `src/**/*.test.ts`                 |
 | Charts      | ❓ [D3](https://d3js.org) modules + React SVG (recommended)                              | Decide in phase 4                              |
-| CSV parsing | ❓ TypeScript in the browser (recommended) or Python                                     | Decide in phase 3                              |
+| CSV parsing | TypeScript in the browser with [Papa Parse](https://www.papaparse.com)                   | Decided in phase 3; `src/lib/csv/`             |
 | Auth & data | ❓ [Supabase](https://supabase.com/docs) (candidate) or alternatives                     | Decide in phase 6                              |
 | Payments    | ❓ Stripe, Paddle or Lemon Squeezy                                                       | Decide in phase 7                              |
 | AI          | ❓ TBD                                                                                   | Decide in phase 8                              |
@@ -352,12 +353,12 @@ src/
 
 Tracked in the [roadmap](features/00-roadmap.md#open-decisions-across-the-project):
 
-- [ ] Python or TypeScript for the CSV conversion? (phase 3)
+- [x] TypeScript in the browser for the CSV conversion, with Papa Parse (phase 3, decided 2026-12-21)
 - [ ] D3 modules or another chart library? (phase 4)
 - [ ] Supabase or another provider for auth and storage? (phase 6)
 - [ ] Payments provider, exact free/Pro limits and pricing (phase 7)
 - [ ] AI provider and cost controls (phase 8)
-- [ ] Unit test runner for parser and validator logic (phase 3)
+- [x] Vitest for parser and validator unit tests (phase 3, decided 2026-12-21)
 - [ ] Other ways to monetize? Ideas only, listed in [phase 7](features/07-monetization.md)
 
 ## 📝 Spec notes

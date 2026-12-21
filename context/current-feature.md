@@ -1,6 +1,6 @@
 # Current Feature
 
-**Phase 2: CSV Format and Data Model.** Define a CSV format that is flexible but unambiguous, the JSON data model every table and chart reads, and user-facing format docs with sample files. Full plan: [`features/02-csv-format-and-data-model.md`](features/02-csv-format-and-data-model.md).
+**Phase 3: Import, Conversion and Validation.** Users drop a CSV and get a `BudgetDataset`, or a clear list of errors that point to the exact row and cell. Full plan: [`features/03-import-and-validation.md`](features/03-import-and-validation.md).
 
 ## Status
 
@@ -10,29 +10,28 @@ In progress
 
 Decide before writing code:
 
-- [x] Format shape (decided 2026-12-20): a "wide" format, with hierarchy text columns on the left (broadest first, up to 6 levels) and one numeric column per period
-- [x] Totals (decided 2026-12-20): users supply leaf rows only and the app computes parent totals. Optional subtotal rows are checked against the computed sum (a warning, not an error)
-- [x] Revenue and expenses (decided 2026-12-20): one file with an optional `Type` column (`expense`/`revenue`); the explorer shows each type as its own tree. Without a `Type` column, every row goes into one tree
-- [x] Blank amounts (decided 2026-12-21): a blank cell means "no data" for that period, not 0
+- [x] Conversion runs in TypeScript in the browser for the MVP (recommended in the phase plan; Python stays an option for large Pro files)
+- [x] CSV parser: Papa Parse (decided 2026-12-21)
+- [x] Unit tests: Vitest for pure logic, in `src/**/*.test.ts` (decided 2026-12-21)
 
 Sub-features (one branch and PR each):
 
-- [x] **2.1 Types and sample data** (`feature/budget-types`, merged in [bill742/arbo-maps#27](https://github.com/bill742/arbo-maps/pull/27)): `src/types/budget.ts`; 4 fictional sample CSVs (town, national, research grant, Arabic RTL) and a broken sample
-- [x] **2.2 Format rules** (`feature/csv-rules`, merged in [bill742/arbo-maps#28](https://github.com/bill742/arbo-maps/pull/28)): `src/lib/csv-format.ts` as the single source of truth; blank amounts mean "no data"
-- [ ] **2.3 Format documentation page** (`feature/csv-docs`, in progress): `/docs/csv-format` with an annotated example, a rows-to-tree diagram, common errors and fixes, and sample downloads; a static server component
+- [ ] **3.1 Parse and detect columns** (`feature/csv-parse`, in progress): set up Vitest; `src/lib/csv/parse.ts` (UTF-8, BOM, delimiter detection, header, raw rows with spreadsheet row numbers); `src/lib/csv/detect-columns.ts` (level, period, reserved or ignored)
+- [ ] **3.2 Validate** (`feature/csv-validate`): `src/lib/csv/validate.ts` returns every `ValidationIssue` in one pass, capped with a count of the rest
+- [ ] **3.3 Build the tree** (`feature/csv-to-tree`): `src/lib/csv/build-tree.ts` produces a `BudgetDataset` with computed totals and stable ids; optional JSON download
+- [ ] **3.4 Upload UI** (`feature/upload-ui`): drop zone on `/explore`, column mapping (including display direction), error report, toasts, `sessionStorage`, "Try a sample"
 
 Acceptance criteria:
 
-- Every sample file is described correctly by the docs page
-- The data model covers multiple periods, revenue and expenses, up to 6 levels, and a display direction (`ltr`/`rtl`)
-- `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` pass; the react-doctor score does not drop
-- Axe checks pass on every page
+- Every phase 2 sample imports without errors
+- `broken-budget.csv` reports each mistake with the correct spreadsheet row and column
+- A 5 MB file parses in under 2 seconds without freezing the UI (else move parsing to a Web Worker)
+- `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build` and `pnpm test` pass; the react-doctor score does not drop
 
 ## Notes
 
-- Tests: `csv-docs.spec.ts` (page renders, sample download links return 200, axe passes)
-- No unit test runner yet. The parser and validator tests are a phase 3 question; ask before adding one
-- Checked against `project-spec.md`: CSV upload, multiple periods (years), expenses and revenue, drill-down levels and format documentation with samples are all in the spec
+- Security: treat file content as untrusted (render cells as text only) and check the size limit before reading the whole file
+- Checked against `project-spec.md`: CSV upload, conversion to JSON, and validation errors that point to the row and cell are all in the spec
 
 ## History
 
@@ -46,3 +45,5 @@ Acceptance criteria:
 - **Phase 1 complete** (2026-12-20): foundation and app shell, [`features/01-foundation.md`](features/01-foundation.md)
 - 2.1: budget data model types and sample CSVs, [bill742/arbo-maps#27](https://github.com/bill742/arbo-maps/pull/27)
 - 2.2: CSV format rules, [bill742/arbo-maps#28](https://github.com/bill742/arbo-maps/pull/28)
+- 2.3: CSV format guide, [bill742/arbo-maps#29](https://github.com/bill742/arbo-maps/pull/29)
+- **Phase 2 complete** (2026-12-21): CSV format and data model, [`features/02-csv-format-and-data-model.md`](features/02-csv-format-and-data-model.md)

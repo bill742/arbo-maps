@@ -162,6 +162,20 @@ jobs:
       - name: Run type check
         run: pnpm run typecheck
 
+  unit:
+    name: Unit tests
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-pm
+      - *setup-node
+      - *install
+      # Vitest runs the pure-logic tests in src/**/*.test.ts. Playwright's
+      # end-to-end tests run in the test job below.
+      - name: Run unit tests
+        run: pnpm run test:unit
+
   # React Doctor finds security, performance, correctness, accessibility,
   # bundle-size, and architecture issues. On a PR it scans the changed files
   # and posts a sticky summary listing only the new issues relative to the
@@ -203,6 +217,10 @@ jobs:
         # Full reference: https://www.react.doctor/ci
         with:
           node-version: ${{ steps.node.outputs.version }}
+          # Comment only when there are issues to fix, so clean PRs don't send
+          # a notification email. The commit status still shows the score, and
+          # an existing comment is still updated.
+          comment-on-clean: false
         #   blocking: error          # Gate level: "none" (advisory, the default) | "warning" | "error"
         #   scope: full              # On PRs, scan the whole project instead of just changed files
         #   comment: false           # Disable the sticky PR summary comment

@@ -2,7 +2,7 @@
 
 ## Status
 
-Not started
+In progress
 
 ## Goals
 
@@ -25,18 +25,20 @@ Recommended: **A** now. Revisit B in phase 6/7 if Pro file sizes outgrow the bro
 
 ### CSV parser
 
-Use a maintained parser library rather than hand-rolling one (quoted fields, embedded newlines, BOM). Check current docs with Context7 before you choose.
+✅ **Papa Parse (decided 2026-12-21).** Built for the browser: reads a `File` directly, detects the delimiter (limited to comma, semicolon and tab, from `csv-format.ts`), streams, and can parse in a Web Worker for large files. It only splits the file into raw rows; our code in `src/lib/csv/` detects column roles and validates against `csv-format.ts`, so the library stays swappable. Considered: csv-parse (Node-first, its browser build is large) and d3-dsv (no delimiter detection or worker).
 
 ### Unit tests
 
-Parsing and validation are pure logic that is much easier to test with unit tests than with Playwright. `coding-standards.md` says to ask before adding a unit test runner. Ask at the start of this phase.
+✅ **Vitest (decided 2026-12-21).** Pure logic (parse, detect, validate, build-tree) gets unit tests in `src/**/*.test.ts`, next to the code, run with `pnpm test:unit` and in CI. Playwright keeps `tests/*.spec.ts` for end-to-end tests. Considered: Node's built-in runner (can't resolve `@/` without a loader), Jest (more setup for TypeScript and ESM) and Playwright alone (starts the server and repeats pure tests in 3 browsers).
 
 ## Sub-features
 
 ### 3.1 Parse and detect columns — `feature/csv-parse`
 
-- [ ] `src/lib/csv/parse.ts`: read the file (UTF-8, BOM, delimiter detection), find the header, return raw rows with their original row numbers.
-- [ ] `src/lib/csv/detect-columns.ts`: guess each column's role (hierarchy level, value/period, reserved, ignored).
+- [x] Set up Vitest (`vitest.config.mts`, `pnpm test:unit`, a CI job).
+- [x] `src/lib/csv/amount.ts`: reads an amount cell in every format `AMOUNT_EXAMPLES` lists. Thousands separators must group digits in threes, so a European `1.200,50` is rejected instead of misread as 1.2005.
+- [x] `src/lib/csv/parse.ts`: UTF-8, BOM, delimiter detection (comma, semicolon or tab, guessed from a preview with empty lines skipped), header, trimmed rows with their spreadsheet row numbers (a quoted line break stays one row), and unclosed quotes reported by row.
+- [x] `src/lib/csv/detect-columns.ts`: reserved columns by name (any case); columns where most filled cells are amounts are periods, so one bad cell is reported rather than changing the column's role; text columns before the first period are levels; empty columns and text after the periods are ignored.
 
 ### 3.2 Validate — `feature/csv-validate`
 
@@ -53,7 +55,8 @@ interface ValidationIssue {
 ```
 
 - [ ] Errors: missing header, no hierarchy column, no value column, non-numeric value, hierarchy gap, too many levels, file empty, file too large.
-- [ ] Warnings: duplicate paths (values get summed), subtotal row doesn't match the computed sum, unknown `Type` value, trailing empty columns.
+- [ ] Warnings: subtotal row doesn't match the computed sum, trailing empty columns.
+- [ ] Duplicate line items and unknown `Type` values are errors (decided in 2.2; see `FORMAT_RULES` in `src/lib/csv-format.ts`).
 - [ ] Collect all issues in one pass (don't stop at the first). Cap the list (for example, 200) and show a count of the rest.
 
 ### 3.3 Build the tree — `feature/csv-to-tree`

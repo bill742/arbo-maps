@@ -90,11 +90,11 @@ Example v4 configuration:
 
 ## Testing
 
+- Vitest unit tests for pure logic (CSV parsing, validation, tree building) live next to the code as `src/**/*.test.ts`. Run them with `pnpm test:unit`; they run in Node and need no server
 - Playwright end-to-end tests in `tests/`, run against the production build in Chromium, Firefox and WebKit
 - Accessibility checks use `@axe-core/playwright` (see the existing specs)
 - Run tests: `pnpm test`. Build first (`pnpm build`), or keep `pnpm dev` running, since tests reuse a server already on :3000
 - Run one file: `pnpm exec playwright test tests/home-page.spec.ts --project=chromium`
-- There's no unit test runner yet. Ask before adding one
 
 ## Code Quality
 
@@ -106,4 +106,4 @@ Enforced by ESLint (`pnpm lint`) and Prettier:
 - No commented-out code unless specified
 - No unused imports or variables
 - Keep functions under 50 lines when possible
-- After React changes, run `npx react-doctor@latest --verbose --scope changed` and check that the score didn't drop
+- After React changes, run `npx react-doctor@latest --verbose --scope changed --base main --include-untracked` and check that the score didn't drop. `--include-untracked` matters: without it, new files that aren't committed yet are skipped

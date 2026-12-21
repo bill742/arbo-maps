@@ -13,12 +13,12 @@ Decide before writing code:
 - [x] Format shape (decided 2026-12-20): a "wide" format, with hierarchy text columns on the left (broadest first, up to 6 levels) and one numeric column per period
 - [x] Totals (decided 2026-12-20): users supply leaf rows only and the app computes parent totals. Optional subtotal rows are checked against the computed sum (a warning, not an error)
 - [x] Revenue and expenses (decided 2026-12-20): one file with an optional `Type` column (`expense`/`revenue`); the explorer shows each type as its own tree. Without a `Type` column, every row goes into one tree
-- [ ] What a blank value means: 0, or "no data" (decide in 2.2)
+- [x] Blank amounts (decided 2026-12-21): a blank cell means "no data" for that period, not 0
 
 Sub-features (one branch and PR each):
 
-- [ ] **2.1 Types and sample data** (`feature/budget-types`, in progress): `src/types/budget.ts`; sample CSVs in `public/samples/` (small town, national with deeper levels, non-government, one RTL-language sample); one intentionally broken sample
-- [ ] **2.2 Format rules** (`feature/csv-rules`): `src/lib/csv-format.ts` as the single source of truth for reserved columns, max levels and number formats; decide what blank values mean
+- [x] **2.1 Types and sample data** (`feature/budget-types`, merged in [bill742/arbo-maps#27](https://github.com/bill742/arbo-maps/pull/27)): `src/types/budget.ts`; 4 fictional sample CSVs (town, national, research grant, Arabic RTL) and a broken sample
+- [ ] **2.2 Format rules** (`feature/csv-rules`, in progress): `src/lib/csv-format.ts` as the single source of truth for reserved columns, max levels and number formats; decide what blank values mean
 - [ ] **2.3 Format documentation page** (`feature/csv-docs`): `/docs/csv-format` with an annotated example, a rows-to-tree diagram, common errors and fixes, and sample downloads; a static server component
 
 Acceptance criteria:
@@ -44,3 +44,4 @@ Acceptance criteria:
 - 1.4: direction-ready components, RTL scoped to datasets, [bill742/arbo-maps#25](https://github.com/bill742/arbo-maps/pull/25)
 - 1.5: toast, skeleton and card feedback primitives, [bill742/arbo-maps#26](https://github.com/bill742/arbo-maps/pull/26)
 - **Phase 1 complete** (2026-12-20): foundation and app shell, [`features/01-foundation.md`](features/01-foundation.md)
+- 2.1: budget data model types and sample CSVs, [bill742/arbo-maps#27](https://github.com/bill742/arbo-maps/pull/27)

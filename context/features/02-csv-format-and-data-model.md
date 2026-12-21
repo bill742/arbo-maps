@@ -33,7 +33,8 @@ Rules:
 - **Value columns** are numeric columns. Each is a period (year, quarter, "Budget" vs "Actual"). At least one is required.
 - **Optional reserved columns** (case-insensitive): `Type`, `Description`, `Notes`, `Code`. These are not treated as levels.
 - A row may stop early (empty trailing levels). It then sits at that depth. A **gap** (level 3 filled while level 2 is empty) is an error.
-- Numbers may include currency symbols, thousands separators and parentheses for negatives (`(1,200)` = -1200). Blank means 0 or "no data" (decide in 2.2).
+- Numbers may include currency symbols, thousands separators and parentheses for negatives (`(1,200)` = -1200). The decimal separator is a period. A **blank** cell means "no data" for that period, not 0 (decided 2026-12-21).
+- Each line item appears once: two rows with the same names at every level are an error.
 - UTF-8, with or without BOM. Comma delimiter; also detect semicolon and tab.
 
 Column roles are detected automatically. Phase 3 adds a **column mapping step** so users can fix wrong guesses instead of editing their file.
@@ -51,7 +52,7 @@ interface BudgetNode {
   notes?: string;
   path: string[]; // names from the root to this node
   source?: { row: number }; // CSV row this node came from (leaf rows)
-  values: Record<string, number>; // keyed by period
+  values: Record<string, number>; // keyed by period; a period with no data is left out
 }
 
 interface BudgetDataset {
@@ -93,8 +94,9 @@ interface BudgetDataset {
 
 ### 2.2 Format rules — `feature/csv-rules`
 
-- [ ] Write the rules above as a single source of truth (a `src/lib/csv-format.ts` constants module: reserved column names, max levels, number formats). Phase 3 validation and the docs page both read it.
-- [ ] Decide what blank values mean.
+- [x] Write the rules above as a single source of truth: `src/lib/csv-format.ts` holds the max levels, reserved columns, `Type` values, delimiters, currency symbols, accepted amount formats (with examples) and the rules in plain language with their severity. Phase 3 validation and the docs page both read it.
+- [x] Blank values mean "no data" (decided 2026-12-21). A period with no data is left out of a node's `values`. A parent's value is the sum of its children that have data, and the parent has no value for a period when none of them do, so a trend chart shows a gap instead of a false drop to 0.
+- [x] Comma decimals (`1.200,50`) are not supported in the MVP: they can't be told apart from thousands separators reliably. Revisit if users ask.
 
 ### 2.3 Format documentation page — `feature/csv-docs`
 

@@ -79,54 +79,66 @@ export const AMOUNT_EXAMPLES: readonly {
 
 /**
  * The rules a file must follow, in plain language. Phase 3 reports a
- * validation issue for each broken rule, pointing to the row and column.
+ * validation issue for each broken rule, pointing to the row and column, and
+ * suggests the rule's fix.
  */
 export const FORMAT_RULES: readonly {
+  /** How to fix the file when the rule is broken. */
+  fix: string;
   id: string;
   rule: string;
   severity: "error" | "warning";
 }[] = [
   {
+    fix: "Put the column names in the first row, and give every column a name.",
     id: "header",
     rule: "The first non-empty row is the header, and every column has a name.",
     severity: "error",
   },
   {
+    fix: `Make sure the level columns hold text. Combine levels if there are more than ${MAX_LEVELS}.`,
     id: "levels",
     rule: `Text columns, left to right, are the hierarchy levels from broadest to most detailed. A file has 1 to ${MAX_LEVELS} of them.`,
     severity: "error",
   },
   {
+    fix: "Add at least one column of amounts, named after its period (for example FY2026).",
     id: "periods",
     rule: `Number columns are periods, such as years or quarters. A file has at least ${MIN_PERIODS}.`,
     severity: "error",
   },
   {
+    fix: "Correct the subtotal so it matches the rows below it, or delete the subtotal row.",
     id: "subtotals",
     rule: "Each row is one line item, and parent totals are worked out for you. A subtotal row is optional; if a file has one, it is checked against the sum of the rows below it.",
     severity: "warning",
   },
   {
+    fix: "Fill in the missing level, or move the names left so no level is empty.",
     id: "no-gaps",
     rule: "A row can stop early (for example, a department with no programs), but can't skip a level.",
     severity: "error",
   },
   {
+    fix: "Add a name in the first level column, or delete the row if it's empty.",
     id: "names",
     rule: "Every row has a name in at least the first level.",
     severity: "error",
   },
   {
+    fix: "Combine the two rows into one, or rename one of them.",
     id: "duplicates",
     rule: "Each line item appears once. Two rows with the same names at every level are a mistake.",
     severity: "error",
   },
   {
+    fix: "Keep only the number: remove words and extra symbols, and use a period for decimals.",
     id: "amounts",
     rule: "Amounts are numbers, written in one of the accepted ways. Leave a cell blank when there is no data.",
     severity: "error",
   },
   {
+    fix: "Change the value to expense or revenue.",
     id: "type",
     rule: `If there is a Type column, each row is ${BUDGET_TYPES.join(" or ")}.`,
     severity: "error",

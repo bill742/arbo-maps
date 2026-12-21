@@ -104,8 +104,10 @@ test.describe("App shell navigation", () => {
   });
 });
 
+const PLACEHOLDER_PAGES = NAV_LINKS.filter((link) => link.path === "/explore");
+
 test.describe("Placeholder pages", () => {
-  for (const link of NAV_LINKS) {
+  for (const link of PLACEHOLDER_PAGES) {
     test(`Verify ${link.path} has metadata and no accessibility issues`, async ({
       page,
     }) => {
@@ -162,13 +164,21 @@ test.describe("Feedback", () => {
     ).toBeAttached();
   });
 
-  const logoTransition = (page: Page) =>
-    page
+  // The logo's transition, read once the stylesheet has applied its
+  // `transition-transform` (the dev server can inject CSS after load).
+  const logoTransition = async (page: Page) => {
+    const logo = page
       .getByRole("banner")
-      .getByRole("link", { name: process.env.NEXT_PUBLIC_SITE_NAME })
-      .evaluate((element) =>
-        parseFloat(getComputedStyle(element).transitionDuration)
-      );
+      .getByRole("link", { name: process.env.NEXT_PUBLIC_SITE_NAME });
+    await expect
+      .poll(() =>
+        logo.evaluate((element) => getComputedStyle(element).transitionProperty)
+      )
+      .toContain("transform");
+    return logo.evaluate((element) =>
+      parseFloat(getComputedStyle(element).transitionDuration)
+    );
+  };
 
   test("Verify transitions run by default", async ({ page }) => {
     await page.goto("/");

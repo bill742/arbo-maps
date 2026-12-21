@@ -29,6 +29,7 @@ pnpm build && pnpm start # production build/serve
 pnpm lint                # eslint (flat config)
 pnpm typecheck           # next typegen && tsc --noEmit (typegen is required; .next/types is gitignored)
 pnpm test                # Playwright, chromium/firefox/webkit
+pnpm test:unit           # Vitest unit tests for pure logic (src/**/*.test.ts)
 npx playwright test tests/home-page.spec.ts --project=chromium   # single file, one browser
 npx playwright test -g "test name"                               # single test by title
 pnpm doctor              # react-doctor health scan
@@ -55,6 +56,6 @@ After React changes, run `npx react-doctor@latest --verbose --scope changed --ba
 
 ## CI caveats
 
-`.github/workflows/ci.yml` uses pnpm. `pnpm/action-setup` (pinned to a commit SHA) reads the pnpm version from `packageManager` in `package.json`, so bump that field to change the CI pnpm version. Installs run with `--frozen-lockfile`. The jobs are ESLint SARIF, supply-chain (`pnpm audit signatures` plus `pnpm audit --audit-level high`), typecheck, react-doctor, Playwright (it builds first) and Lighthouse. Shared steps are YAML anchors in the first job, so change them there.
+`.github/workflows/ci.yml` uses pnpm. `pnpm/action-setup` (pinned to a commit SHA) reads the pnpm version from `packageManager` in `package.json`, so bump that field to change the CI pnpm version. Installs run with `--frozen-lockfile`. The jobs are ESLint SARIF, supply-chain (`pnpm audit signatures` plus `pnpm audit --audit-level high`), typecheck, unit tests (Vitest), react-doctor, Playwright (it builds first) and Lighthouse. Shared steps are YAML anchors in the first job, so change them there.
 
 This repo is a blank-mode scaffold of [nextstarter-lite](https://github.com/bill742/nextstarter-lite). Upstream still uses npm, so when you pull template updates, keep the pnpm changes in `ci.yml`, `playwright.config.ts` and the `lighthouserc` files.

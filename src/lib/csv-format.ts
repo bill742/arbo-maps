@@ -34,6 +34,12 @@ export type ReservedColumn = keyof typeof RESERVED_COLUMNS;
  */
 export const BUDGET_TYPES: readonly BudgetType[] = ["expense", "revenue"];
 
+/**
+ * Largest file read in the browser, checked before the file is opened. Plan
+ * limits (phase 7) may lower this for free accounts.
+ */
+export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
 /** Delimiters detected automatically, most common first. */
 export const DELIMITERS = [",", ";", "\t"] as const;
 

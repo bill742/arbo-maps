@@ -106,4 +106,4 @@ Enforced by ESLint (`pnpm lint`) and Prettier:
 - No commented-out code unless specified
 - No unused imports or variables
 - Keep functions under 50 lines when possible
-- After React changes, run `npx react-doctor@latest --verbose --scope changed` and check that the score didn't drop
+- After React changes, run `npx react-doctor@latest --verbose --scope changed --base main --include-untracked` and check that the score didn't drop. `--include-untracked` matters: without it, new files that aren't committed yet are skipped

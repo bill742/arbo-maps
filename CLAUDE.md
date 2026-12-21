@@ -37,7 +37,7 @@ pnpm lighthouse          # Lighthouse CI (mobile); lighthouse:desktop for deskto
 
 Playwright's `webServer` runs `pnpm run start`, which serves the **production build**. Run `pnpm build` before you test, or keep `pnpm dev` running because tests reuse an existing server on :3000 outside CI. `playwright.config.ts` loads `.env` through dotenv.
 
-After React changes, run `npx react-doctor@latest --verbose --scope changed` and check that the score didn't drop (see `.claude/skills/react-doctor`).
+After React changes, run `npx react-doctor@latest --verbose --scope changed --base main --include-untracked` and check that the score didn't drop (see `.claude/skills/react-doctor`). Keep `--include-untracked`: without it, new files that aren't committed yet are skipped, and CI then reports issues the local scan missed.
 
 ## Architecture notes
 

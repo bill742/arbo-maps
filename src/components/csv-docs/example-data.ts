@@ -50,6 +50,9 @@ export const EXAMPLE_ROWS: readonly (readonly string[])[] = [
 /** The period the tree diagram totals. */
 export const EXAMPLE_PERIOD = "FY2026";
 
+// Created once: building an Intl formatter is slow, and the guide formats
+// every amount in its tree and tables.
+const AMOUNT_FORMAT = new Intl.NumberFormat("en-US");
+
 /** Formats whole amounts the same way on the server and in every browser. */
-export const formatAmount = (value: number) =>
-  new Intl.NumberFormat("en-US").format(value);
+export const formatAmount = (value: number) => AMOUNT_FORMAT.format(value);

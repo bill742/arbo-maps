@@ -51,10 +51,19 @@ Recommended: **A** now. Revisit B in phase 6/7 if Pro file sizes outgrow the bro
 
 ### 3.3 Build the tree — `feature/csv-to-tree`
 
-- [ ] `src/lib/csv/build-tree.ts`: rows plus column mapping produce a `BudgetDataset` with computed totals and stable ids.
-- [ ] Optional download of the generated JSON (useful for debugging and for the spec's "converted to json" step).
+- [x] `src/lib/csv/build-tree.ts`: `buildDataset(parsed, columns, { title, direction, currency })` produces a `BudgetDataset`:
+  - One tree per type (`expense`, `revenue`), or one `all` tree without a Type column. The roots are named Expenses, Revenue and Total, with id `""`.
+  - A parent's values are the sum of its children that have data. A period with no data is left out, not stored as 0. A subtotal row's own amounts aren't used (validation warns if they don't match), but its Code, Description and Notes are.
+  - Ids are slugs of the path joined by `/`, such as `general-fund/public-works`. Slugs keep letters in any script, so Arabic names stay readable; two names with the same slug under one parent get `-2`, `-3`. The same file always gives the same ids.
+  - Names match without regard to case, keeping the first spelling. Children keep file order. Each line item keeps its source row.
+  - Rows the validator reports as errors (no name, a skipped level, an unknown Type) are left out.
+  - `meta.currency` is set only when the user gives a code: a "$" alone can't tell USD from CAD.
+- [x] A generated 5 MB file (77,000 rows) parses, validates and builds in about 0.9 s in Node.
+- [ ] ~~Optional download of the generated JSON~~: moved to 3.4, since it needs a button.
 
 ### 3.4 Upload UI — `feature/upload-ui`
+
+- [ ] Optional download of the generated JSON (moved from 3.3; useful for debugging and for the spec's "converted to json" step).
 
 - [ ] On `/explore`: drag-and-drop zone plus a file picker, with a skeleton while parsing.
 - [ ] Column mapping step: shows the detected roles with a preview of the first rows. Users can change roles and the order of levels, and choose the display direction (left to right by default, or right to left for RTL-language data). The choice is stored in `meta.direction`.

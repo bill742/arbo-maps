@@ -203,6 +203,10 @@ jobs:
         # Full reference: https://www.react.doctor/ci
         with:
           node-version: ${{ steps.node.outputs.version }}
+          # Comment only when there are issues to fix, so clean PRs don't send
+          # a notification email. The commit status still shows the score, and
+          # an existing comment is still updated.
+          comment-on-clean: false
         #   blocking: error          # Gate level: "none" (advisory, the default) | "warning" | "error"
         #   scope: full              # On PRs, scan the whole project instead of just changed files
         #   comment: false           # Disable the sticky PR summary comment

@@ -16,8 +16,8 @@ Decide before writing code:
 
 Sub-features (one branch and PR each):
 
-- [ ] **3.1 Parse and detect columns** (`feature/csv-parse`, in progress): set up Vitest; `src/lib/csv/parse.ts` (UTF-8, BOM, delimiter detection, header, raw rows with spreadsheet row numbers); `src/lib/csv/detect-columns.ts` (level, period, reserved or ignored)
-- [ ] **3.2 Validate** (`feature/csv-validate`): `src/lib/csv/validate.ts` returns every `ValidationIssue` in one pass, capped with a count of the rest
+- [x] **3.1 Parse and detect columns** (`feature/csv-parse`, [#30](https://github.com/bill742/arbo-maps/pull/30)): Vitest; `src/lib/csv/amount.ts`, `parse.ts` and `detect-columns.ts`
+- [ ] **3.2 Validate** (`feature/csv-validate`, in progress): `src/lib/csv/validate.ts` returns every `ValidationIssue` in one pass, capped at 200 with a count of the rest; `checkFileSize` runs before the file is read
 - [ ] **3.3 Build the tree** (`feature/csv-to-tree`): `src/lib/csv/build-tree.ts` produces a `BudgetDataset` with computed totals and stable ids; optional JSON download
 - [ ] **3.4 Upload UI** (`feature/upload-ui`): drop zone on `/explore`, column mapping (including display direction), error report, toasts, `sessionStorage`, "Try a sample"
 
@@ -47,3 +47,4 @@ Acceptance criteria:
 - 2.2: CSV format rules, [bill742/arbo-maps#28](https://github.com/bill742/arbo-maps/pull/28)
 - 2.3: CSV format guide, [bill742/arbo-maps#29](https://github.com/bill742/arbo-maps/pull/29)
 - **Phase 2 complete** (2026-12-21): CSV format and data model, [`features/02-csv-format-and-data-model.md`](features/02-csv-format-and-data-model.md)
+- 3.1: parse CSV files and detect column roles; hoisted the guide's number formatter; React Doctor comments only when there are issues, [bill742/arbo-maps#30](https://github.com/bill742/arbo-maps/pull/30)

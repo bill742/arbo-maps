@@ -42,22 +42,12 @@ Recommended: **A** now. Revisit B in phase 6/7 if Pro file sizes outgrow the bro
 
 ### 3.2 Validate — `feature/csv-validate`
 
-- [ ] `src/lib/csv/validate.ts` returns `ValidationIssue[]`:
-
-```ts
-interface ValidationIssue {
-  column?: string; // header name
-  message: string; // plain language, with a fix suggestion
-  row?: number; // 1-based, matches spreadsheet row numbers
-  severity: "error" | "warning";
-  value?: string;
-}
-```
-
-- [ ] Errors: missing header, no hierarchy column, no value column, non-numeric value, hierarchy gap, too many levels, file empty, file too large.
-- [ ] Warnings: subtotal row doesn't match the computed sum, trailing empty columns.
-- [ ] Duplicate line items and unknown `Type` values are errors (decided in 2.2; see `FORMAT_RULES` in `src/lib/csv-format.ts`).
-- [ ] Collect all issues in one pass (don't stop at the first). Cap the list (for example, 200) and show a count of the rest.
+- [x] `src/lib/csv/validate.ts`: `validateCsv(parsed, columns)` takes the parsed file and the column roles (detected, or as the user maps them in 3.4) and returns `{ issues, omitted, errorCount, warningCount }`. Each issue is a `ValidationIssue` (`src/types/budget.ts`) whose message states the problem, then the fix from `FORMAT_RULES`.
+- [x] Errors: empty file, header with no rows, unnamed or repeated column names, no level column, more than `MAX_LEVELS` levels, no period column, amounts that aren't numbers, a skipped level, a row with no first-level name, duplicate line items (same type and names, any case), unknown or blank `Type`, and unclosed quotes (from parsing).
+- [x] Warnings, which don't block the import: a subtotal row that doesn't match the line items below it (checked to the cent, and skipped for a period where a row below can't be read), and ignored columns.
+- [x] File too large: `checkFileSize(file.size)` runs before the file is read. `MAX_FILE_BYTES` (5 MB, in `src/lib/csv-format.ts`) matches the performance target. Decided 2026-12-21: keep 5 MB for now, and revisit free and Pro limits once the app runs on a production server (phase 7).
+- [x] All issues are collected in one pass, file-wide ones first, then by row. The list is capped at `MAX_ISSUES` (200), and `omitted` counts the rest.
+- [x] Every sample imports with no issues, and `broken-budget.csv` reports its 6 mistakes on the right rows and columns. A generated 5 MB file (77,000 rows) parses and validates in about 0.5 s in Node; the browser timing is checked in 3.4.
 
 ### 3.3 Build the tree — `feature/csv-to-tree`
 

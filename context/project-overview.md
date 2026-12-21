@@ -176,7 +176,7 @@ interface BudgetNode {
   notes?: string;
   path: string[]; // names from the root to this node
   source?: { row: number }; // CSV row a leaf came from
-  values: Record<string, number>; // keyed by period
+  values: Record<string, number>; // keyed by period; a period with no data is left out
 }
 
 interface BudgetDataset {

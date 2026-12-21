@@ -36,7 +36,11 @@ export interface BudgetNode {
   path: string[];
   /** The 1-based CSV row a leaf came from, so errors and details can point to it. */
   source?: { row: number };
-  /** Amount per period, keyed by the period's column name. Parents hold the sum of their children. */
+  /**
+   * Amount per period, keyed by the period's column name. A period with no
+   * data (a blank cell) is left out, not stored as 0. A parent holds the sum of
+   * its children that have data, and has no value when none of them do.
+   */
   values: Record<string, number>;
 }
 

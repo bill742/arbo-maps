@@ -63,14 +63,16 @@ Recommended: **A** now. Revisit B in phase 6/7 if Pro file sizes outgrow the bro
 
 ### 3.4 Upload UI — `feature/upload-ui`
 
-- [ ] Optional download of the generated JSON (moved from 3.3; useful for debugging and for the spec's "converted to json" step).
-
-- [ ] On `/explore`: drag-and-drop zone plus a file picker, with a skeleton while parsing.
-- [ ] Column mapping step: shows the detected roles with a preview of the first rows. Users can change roles and the order of levels, and choose the display direction (left to right by default, or right to left for RTL-language data). The choice is stored in `meta.direction`.
-- [ ] Error report: a table of issues (row, column, value, message), sorted by row. Highlight the bad cells in the preview. Offer a link to the CSV docs.
-- [ ] Toasts for success and failure.
-- [ ] Keep the current dataset in memory and in `sessionStorage` so a refresh doesn't lose it. (Persistent storage is phase 6.)
-- [ ] "Try a sample" buttons that load the phase 2 samples.
+- [x] Optional download of the generated JSON (moved from 3.3; useful for debugging and for the spec's "converted to json" step).
+- [x] On `/explore`: drag-and-drop zone plus a file picker, with a skeleton while parsing.
+- [x] Column mapping step: shows the detected roles with a preview of the first rows. Users can change roles and the order of levels, and choose the display direction (left to right by default, or right to left for RTL-language data). The choice is stored in `meta.direction`.
+- [x] Error report: a table of issues (row, column, value, message), sorted by row. Highlight the bad cells in the preview. Offer a link to the CSV docs.
+- [x] Toasts for success and failure.
+- [x] Keep the current dataset in memory and in `sessionStorage` so a refresh doesn't lose it. (Persistent storage is phase 6.)
+- [x] "Try a sample" buttons that load the phase 2 samples.
+- [x] A close button (X) on the review step goes back to the upload step, next to "Choose another file".
+- [x] When there are no errors, the review step confirms that the file is ready to import.
+- [x] Browser timing for a 5 MB file (63,000 rows, dev build): about 0.55 s to read and check, 0.3 s to check again after a role change and 0.3 s to import. The longest freeze is 0.4 s, so no Web Worker is needed.
 
 ## Acceptance criteria
 
@@ -80,7 +82,7 @@ Recommended: **A** now. Revisit B in phase 6/7 if Pro file sizes outgrow the bro
 
 ## Tests
 
-- Playwright `upload.spec.ts`: upload each sample, map columns, see the explorer; upload the broken sample, see the issue rows.
+- Playwright `explore.spec.ts`: upload each sample, map columns, see the explorer; upload the broken sample, see the issue rows.
 - Unit tests for parse, detect, validate and build-tree (if a runner is approved).
 
 ## Security

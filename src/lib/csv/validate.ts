@@ -51,7 +51,7 @@ const columnLetter = (index: number): string =>
   String.fromCharCode(65 + (index % 26));
 
 /** The header name, or "Column F" when the header cell is blank. */
-const columnLabel = (column: DetectedColumn) =>
+export const columnLabel = (column: DetectedColumn) =>
   column.name || `Column ${columnLetter(column.index)}`;
 
 const formatSize = (bytes: number) =>

@@ -41,6 +41,12 @@ Phases 1 to 5 form the **MVP**: a useful public tool without accounts. Phase 9 t
 | AI provider and cost controls                          | Phase 8   | Pro only.                                                         |
 | ~~Unit test runner for parser/validator logic~~        | Phase 3   | ✅ Decided 2026-12-21: Vitest.                                    |
 
+## Known issues to revisit
+
+- [ ] **Firefox crashes during the axe scan of the upload review step** (found 2026-12-22 in 3.4). Playwright's Firefox segfaults (signal 11) when axe scans that step, in most runs against the production build. The scan is skipped in Firefox only, in `tests/explore.spec.ts`; Chromium and WebKit still run it, and Firefox runs every other test.
+  - Known so far: it happens only with axe, and only on this step. Removing any single part of the page or any one axe rule doesn't stop it. Seen with Playwright 1.65.2 and `@axe-core/playwright` 4.14.1.
+  - When to retry: after a Playwright or axe update, when the explorer adds more tables (phase 4), and at the latest in the phase 9 accessibility audit. Remove the skip and run the test several times in Firefox against the production build. If another page starts crashing, make a minimal reproduction and report it to Playwright.
+
 ## Out of scope (for now)
 
 Anything not in `project-spec.md`. The spec's "Other potential ways to monetize?" is an open question and is listed in phase 7 as ideas only, not tasks.

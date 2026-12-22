@@ -18,8 +18,8 @@ Sub-features (one branch and PR each):
 
 - [x] **3.1 Parse and detect columns** (`feature/csv-parse`, [#30](https://github.com/bill742/arbo-maps/pull/30)): Vitest; `src/lib/csv/amount.ts`, `parse.ts` and `detect-columns.ts`
 - [x] **3.2 Validate** (`feature/csv-validate`, [#31](https://github.com/bill742/arbo-maps/pull/31)): `src/lib/csv/validate.ts` returns every `ValidationIssue` in one pass, capped at 200 with a count of the rest; `checkFileSize` enforces 5 MB before the file is read
-- [ ] **3.3 Build the tree** (`feature/csv-to-tree`, in progress): `src/lib/csv/build-tree.ts` produces a `BudgetDataset` with computed totals and stable ids
-- [ ] **3.4 Upload UI** (`feature/upload-ui`): drop zone on `/explore`, column mapping (including display direction), error report, toasts, `sessionStorage`, "Try a sample", and the optional JSON download (moved from 3.3, since it needs a button)
+- [x] **3.3 Build the tree** (`feature/csv-to-tree`, [#32](https://github.com/bill742/arbo-maps/pull/32)): `src/lib/csv/build-tree.ts` produces a `BudgetDataset` with computed totals and stable ids
+- [ ] **3.4 Upload UI** (`feature/upload-ui`, in progress): drop zone on `/explore`, column mapping (including display direction), error report, toasts, `sessionStorage`, "Try a sample", and the optional JSON download (moved from 3.3, since it needs a button)
 
 Acceptance criteria:
 
@@ -49,3 +49,4 @@ Acceptance criteria:
 - **Phase 2 complete** (2026-12-21): CSV format and data model, [`features/02-csv-format-and-data-model.md`](features/02-csv-format-and-data-model.md)
 - 3.1: parse CSV files and detect column roles; hoisted the guide's number formatter; React Doctor comments only when there are issues, [bill742/arbo-maps#30](https://github.com/bill742/arbo-maps/pull/30)
 - 3.2: validate CSV files with row and cell errors; 5 MB file limit, [bill742/arbo-maps#31](https://github.com/bill742/arbo-maps/pull/31)
+- 3.3: build the budget tree from a validated CSV; Tailwind class fixes in the tooltip, [bill742/arbo-maps#32](https://github.com/bill742/arbo-maps/pull/32)

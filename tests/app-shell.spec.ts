@@ -1,9 +1,7 @@
-/* eslint-disable no-console */
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 const NAV_LINKS = [
-  { heading: "Explore", name: "Explore", path: "/explore" },
+  { heading: "Explore a budget", name: "Explore", path: "/explore" },
   { heading: "CSV format", name: "CSV format", path: "/docs/csv-format" },
 ];
 
@@ -102,41 +100,6 @@ test.describe("App shell navigation", () => {
     await themeToggle.click();
     await expect(html).toHaveClass(/light/);
   });
-});
-
-const PLACEHOLDER_PAGES = NAV_LINKS.filter((link) => link.path === "/explore");
-
-test.describe("Placeholder pages", () => {
-  for (const link of PLACEHOLDER_PAGES) {
-    test(`Verify ${link.path} has metadata and no accessibility issues`, async ({
-      page,
-    }) => {
-      await page.goto(link.path);
-
-      console.log(`Checking ${link.path}`);
-
-      expect(await page.title()).toBe(
-        `${link.heading} | ${process.env.NEXT_PUBLIC_SITE_NAME}`
-      );
-      await expect(page.locator("main#main")).toHaveCount(1);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-        "content",
-        /noindex/
-      );
-
-      const lightResults = await new AxeBuilder({ page }).analyze();
-      expect(lightResults.violations).toEqual([]);
-
-      const themeToggle = page.locator("#themeToggle");
-      await themeToggle.click();
-      await expect(page.locator("html")).toHaveClass(/dark/);
-      await themeToggle.blur();
-      await expect(page.getByRole("tooltip")).toHaveCount(0);
-
-      const darkResults = await new AxeBuilder({ page }).analyze();
-      expect(darkResults.violations).toEqual([]);
-    });
-  }
 });
 
 test.describe("Document basics", () => {

@@ -1,32 +1,38 @@
 import type { Metadata } from "next";
 
-import PlaceholderPage from "@/components/placeholder-page";
+import ImportFlow from "@/components/upload";
 
 export const metadata: Metadata = {
   alternates: {
     canonical: "/explore",
   },
   description:
-    "Upload a budget CSV and explore it as linked tables and charts.",
-  // Kept out of search results until the explorer is built (phases 3 to 5).
-  robots: { follow: true, index: false },
+    "Upload a budget CSV, check its columns and errors, and explore it in your browser.",
+  robots: {
+    index: false,
+  },
   title: "Explore",
 };
 
 /**
- * Explorer route. Placeholder until upload and exploring are built.
+ * Upload and explore. The page is a server component; the import flow inside
+ * it runs in the browser, so files are never sent to a server.
  * @returns The explore page
  */
-const Explore = () => {
-  return (
-    <PlaceholderPage title="Explore">
-      <p>
-        Upload a budget CSV here and explore it as a table and a chart that stay
-        in sync as you drill down.
+const Explore = () => (
+  <div className="min-h-screen pt-16">
+    <main className="mx-auto max-w-5xl px-6 py-16 md:py-24" id="main">
+      <h1 className="text-foreground text-3xl font-bold md:text-4xl">
+        Explore a budget
+      </h1>
+      <p className="text-muted-foreground mt-4 mb-10 text-lg">
+        Upload a CSV file to see it as a table and chart. Your file stays in
+        your browser.
       </p>
-    </PlaceholderPage>
-  );
-};
+      <ImportFlow />
+    </main>
+  </div>
+);
 
 Explore.displayName = "Explore";
 

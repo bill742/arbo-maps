@@ -14,6 +14,7 @@ Not started
 ### 9.1 Accessibility audit — `chore/a11y-audit`
 
 - [ ] Axe on every route in light and dark, and on the explorer with an RTL dataset.
+- [ ] Retry the axe scan skipped in Firefox (see [Known issues](00-roadmap.md#known-issues-to-revisit)).
 - [ ] Full keyboard pass: upload, column mapping, drill-down, search, export, billing.
 - [ ] Screen reader pass (VoiceOver) on the explorer.
 - [ ] Charts: the table is always available as an alternative; contrast of every theme palette.

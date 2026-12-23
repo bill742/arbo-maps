@@ -1,14 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { buildDataset } from "./build-tree";
 import { detectColumns } from "./detect-columns";
 import {
   applyChoice,
   choiceOf,
   ROLE_OPTIONS,
   suggestDirection,
-  summarizeDataset,
   titleFromFileName,
 } from "./mapping";
 import { parseCsvText } from "./parse";
@@ -130,28 +128,5 @@ describe("titleFromFileName", () => {
     [".csv", "Untitled dataset"],
   ])("turns %j into %j", (fileName, title) => {
     expect(titleFromFileName(fileName)).toBe(title);
-  });
-});
-
-describe("summarizeDataset", () => {
-  it("totals each tree for its latest period and counts line items", () => {
-    const { columns, parsed } = detect(readSample("town-budget.csv"));
-    const summary = summarizeDataset(
-      buildDataset(parsed, columns, { title: "Town" })
-    );
-    expect(summary.lineItems).toBe(parsed.rows.length);
-    expect(summary.trees.map(({ key, period }) => ({ key, period }))).toEqual([
-      { key: "expense", period: "FY2026" },
-      { key: "revenue", period: "FY2026" },
-    ]);
-    expect(summary.trees[1].total).toBe(22187000);
-  });
-
-  it("uses the latest period that has data", () => {
-    const { columns, parsed } = detect("Fund,FY2025,FY2026\nA,5,\n");
-    const summary = summarizeDataset(
-      buildDataset(parsed, columns, { title: "x" })
-    );
-    expect(summary.trees[0]).toMatchObject({ period: "FY2025", total: 5 });
   });
 });

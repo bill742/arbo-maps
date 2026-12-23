@@ -19,6 +19,7 @@ import {
   setDataset,
   subscribeDataset,
 } from "@/lib/dataset-storage";
+import { clearView } from "@/lib/explorer-url";
 import type { BudgetDataset, DisplayDirection } from "@/types/budget";
 
 /** A file being checked: its rows and the roles its columns are given. */
@@ -136,6 +137,7 @@ export const useImportFlow = () => {
       title: name,
     });
     toast.success(`Imported ${name}`);
+    clearView();
     if (!setDataset(built)) {
       toast.warning(
         "This file is too large to keep after a reload. It stays until you leave or reload the page."
@@ -146,6 +148,7 @@ export const useImportFlow = () => {
   }, [direction, review, title, validation]);
 
   const startOver = useCallback(() => {
+    clearView();
     setDataset(null);
     setStep({ kind: "upload" });
   }, []);

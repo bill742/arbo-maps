@@ -2,12 +2,13 @@
 
 import { X } from "lucide-react";
 
+import RadioField from "@/components/radio-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { RoleChoice } from "@/lib/csv/mapping";
 import type { ValidationResult } from "@/lib/csv/validate";
+import { DIRECTION_OPTIONS } from "@/lib/direction-options";
 import type { Review } from "@/lib/use-import-flow";
 import type { DisplayDirection } from "@/types/budget";
 
@@ -25,11 +26,6 @@ interface ReviewStepProps {
   title: string;
   validation: ValidationResult;
 }
-
-const DIRECTIONS: { label: string; value: DisplayDirection }[] = [
-  { label: "Left to right", value: "ltr" },
-  { label: "Right to left", value: "rtl" },
-];
 
 /**
  * The second step: name the dataset, pick its direction, check each column's
@@ -88,37 +84,17 @@ const ReviewStep = ({
             value={title}
           />
         </div>
-        <fieldset className="space-y-2">
-          <legend className="text-sm leading-none font-medium">
-            Display direction
-          </legend>
-          <RadioGroup
-            className="flex flex-wrap gap-x-6 gap-y-2 pt-2"
-            onValueChange={(value) =>
-              onDirectionChange(value as DisplayDirection)
-            }
-            value={direction}
-          >
-            {DIRECTIONS.map((option) => (
-              <div className="flex items-center gap-2" key={option.value}>
-                <RadioGroupItem
-                  id={`direction-${option.value}`}
-                  value={option.value}
-                />
-                <Label
-                  className="font-normal"
-                  htmlFor={`direction-${option.value}`}
-                >
-                  {option.label}
-                </Label>
-              </div>
-            ))}
-          </RadioGroup>
+        <RadioField
+          legend="Display direction"
+          onChange={onDirectionChange}
+          options={DIRECTION_OPTIONS}
+          value={direction}
+        >
           <p className="text-muted-foreground text-xs">
             Right to left suits data in Arabic, Hebrew and similar scripts. It
             changes the table and chart, not the rest of the site.
           </p>
-        </fieldset>
+        </RadioField>
       </div>
 
       <section aria-labelledby="columns-heading" className="space-y-3">

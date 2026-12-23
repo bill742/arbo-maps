@@ -31,20 +31,21 @@ Phases 1 to 5 form the **MVP**: a useful public tool without accounts. Phase 9 t
 
 ## Open decisions across the project
 
-| Decision                                               | Needed by | Notes                                                             |
-| ------------------------------------------------------ | --------- | ----------------------------------------------------------------- |
-| Charting library (D3 modules vs a React chart library) | Phase 4   | Spec suggests D3. See phase 4.                                    |
-| ~~CSV conversion in Python vs TypeScript~~             | Phase 3   | ✅ Decided 2026-12-21: TypeScript in the browser with Papa Parse. |
-| Auth and storage provider (Supabase or other)          | Phase 6   | Don't add any auth/DB library before this.                        |
-| Payments provider                                      | Phase 7   | Stripe is the usual default.                                      |
-| Exact free and Pro limits                              | Phase 7   | Spec: 3 to 5 free uploads, a file size cap.                       |
-| AI provider and cost controls                          | Phase 8   | Pro only.                                                         |
-| ~~Unit test runner for parser/validator logic~~        | Phase 3   | ✅ Decided 2026-12-21: Vitest.                                    |
+| Decision                                                   | Needed by | Notes                                                             |
+| ---------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
+| ~~Charting library (D3 modules vs a React chart library)~~ | Phase 4   | ✅ Decided 2026-12-22: D3 modules, with React rendering the SVG.  |
+| ~~CSV conversion in Python vs TypeScript~~                 | Phase 3   | ✅ Decided 2026-12-21: TypeScript in the browser with Papa Parse. |
+| Auth and storage provider (Supabase or other)              | Phase 6   | Don't add any auth/DB library before this.                        |
+| Payments provider                                          | Phase 7   | Stripe is the usual default.                                      |
+| Exact free and Pro limits                                  | Phase 7   | Spec: 3 to 5 free uploads, a file size cap.                       |
+| AI provider and cost controls                              | Phase 8   | Pro only.                                                         |
+| ~~Unit test runner for parser/validator logic~~            | Phase 3   | ✅ Decided 2026-12-21: Vitest.                                    |
 
 ## Known issues to revisit
 
 - [ ] **Firefox crashes during the axe scan of the upload review step** (found 2026-12-22 in 3.4). Playwright's Firefox segfaults (signal 11) when axe scans that step, in most runs against the production build. The scan is skipped in Firefox only, in `tests/explore.spec.ts`; Chromium and WebKit still run it, and Firefox runs every other test.
   - Known so far: it happens only with axe, and only on this step. Removing any single part of the page or any one axe rule doesn't stop it. Seen with Playwright 1.65.2 and `@axe-core/playwright` 4.14.1.
+  - Retried in 4.1 (2026-12-22): the review step still crashed in 3 of 6 runs. The explorer, which also has a table, passed 6 of 6, so tables alone are not the cause.
   - When to retry: after a Playwright or axe update, when the explorer adds more tables (phase 4), and at the latest in the phase 9 accessibility audit. Remove the skip and run the test several times in Firefox against the production build. If another page starts crashing, make a minimal reproduction and report it to Playwright.
 
 ## Out of scope (for now)

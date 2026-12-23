@@ -1,6 +1,7 @@
 import posthog from "posthog-js";
 
 import { isAnalyticsEnabled, posthogHost, posthogKey } from "@/lib/analytics";
+import { redactUrls } from "@/lib/analytics-redaction";
 
 /**
  * Client-side analytics bootstrap.
@@ -20,30 +21,6 @@ import { isAnalyticsEnabled, posthogHost, posthogKey } from "@/lib/analytics";
  * privacy decision that should be readable at a glance. See `/privacy`, which
  * describes exactly this behaviour to visitors.
  */
-/**
- * Replaces the value of every `token` query parameter with `redacted`, in
- * every string at any depth of an event payload.
- *
- * @param value - A property value: string, array, object, or anything else.
- * @returns The same shape with tokens blanked.
- */
-const redactTokens = <T>(value: T): T => {
-  if (typeof value === "string") {
-    return (
-      value.includes("token=")
-        ? value.replace(/([?&#]token=)[^&#]*/g, "$1redacted")
-        : value
-    ) as T;
-  }
-  if (Array.isArray(value)) return value.map(redactTokens) as T;
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, inner]) => [key, redactTokens(inner)])
-    ) as T;
-  }
-  return value;
-};
-
 if (isAnalyticsEnabled) {
   posthog.init(posthogKey, {
     // EU Cloud. UK adequacy regulations cover UK→EEA transfers, which keeps
@@ -61,12 +38,16 @@ if (isAnalyticsEnabled) {
      * it leaves the browser — the properties and the person properties
      * PostHog sends alongside them, such as `$initial_current_url` — so such
      * links never land in analytics. Harmless on a site with no such links.
+     *
+     * The explorer's URL holds names from the visitor's budget file, which we
+     * promise stays in their browser, so everything after the path is dropped
+     * from `/explore` URLs.
      */
     before_send: (event) => {
       if (!event) return event;
-      event.properties = redactTokens(event.properties);
-      if (event.$set) event.$set = redactTokens(event.$set);
-      if (event.$set_once) event.$set_once = redactTokens(event.$set_once);
+      event.properties = redactUrls(event.properties);
+      if (event.$set) event.$set = redactUrls(event.$set);
+      if (event.$set_once) event.$set_once = redactUrls(event.$set_once);
       return event;
     },
     capture_pageleave: "if_capture_pageview",
@@ -100,6 +81,10 @@ if (isAnalyticsEnabled) {
      * is documented PostHog behaviour, not a misconfiguration.
      */
     cookieless_mode: "always",
+    // The explorer keeps names from the visitor's file in the URL fragment.
+    // `before_send` only sees events, so this also keeps the fragment out of
+    // PostHog's other requests, such as the feature flag check.
+    disable_capture_url_hashes: true,
     // Session replay records what visitors do on the page. It is a much larger
     // privacy commitment than page counts and is not something a starter
     // should switch on for you.

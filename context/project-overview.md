@@ -90,11 +90,11 @@ flowchart LR
 
 ### Explorer state
 
-The **selected path** in the URL is the single source of truth. The table, chart, breadcrumb and search all read and write it, so every view is shareable and the back button works.
+The **selected path** in the URL is the single source of truth. It sits after the `#`, because it holds names from the user's file and browsers never send that part to the server. The table, chart, breadcrumb and search all read and write it, so every view is shareable and the back button works.
 
 ```mermaid
 flowchart TB
-    URL["URL search params<br/>?type=expense&period=FY2026&node=general-fund/public-works"]
+    URL["URL fragment<br/>#type=expense&period=FY2026&node=general-fund/public-works"]
     URL --> H[use-explorer-state hook]
     H --> BC[Breadcrumb]
     H --> TB[Table]
@@ -298,7 +298,7 @@ Exact numbers and pricing are open. See [phase 7](features/07-monetization.md).
 | Analytics   | [PostHog](https://posthog.com/docs) (cookieless)                                         | `src/instrumentation-client.ts`                |
 | Testing     | [Playwright](https://playwright.dev) + [axe-core](https://github.com/dequelabs/axe-core) | Chromium, Firefox, WebKit                      |
 | Unit tests  | [Vitest](https://vitest.dev)                                                             | Pure logic, `src/**/*.test.ts`                 |
-| Charts      | ❓ [D3](https://d3js.org) modules + React SVG (recommended)                              | Decide in phase 4                              |
+| Charts      | [D3](https://d3js.org) modules + React SVG                                               | Decided in phase 4                             |
 | CSV parsing | TypeScript in the browser with [Papa Parse](https://www.papaparse.com)                   | Decided in phase 3; `src/lib/csv/`             |
 | Auth & data | ❓ [Supabase](https://supabase.com/docs) (candidate) or alternatives                     | Decide in phase 6                              |
 | Payments    | ❓ Stripe, Paddle or Lemon Squeezy                                                       | Decide in phase 7                              |
@@ -354,7 +354,7 @@ src/
 Tracked in the [roadmap](features/00-roadmap.md#open-decisions-across-the-project):
 
 - [x] TypeScript in the browser for the CSV conversion, with Papa Parse (phase 3, decided 2026-12-21)
-- [ ] D3 modules or another chart library? (phase 4)
+- [x] D3 modules for the charts, with React rendering the SVG (phase 4, decided 2026-12-22)
 - [ ] Supabase or another provider for auth and storage? (phase 6)
 - [ ] Payments provider, exact free/Pro limits and pricing (phase 7)
 - [ ] AI provider and cost controls (phase 8)
@@ -367,7 +367,7 @@ Clarifications of [`project-spec.md`](../project-spec.md), which is kept as writ
 
 - **"Password-protected upload page"** is read as user accounts (phase 6). Before then, anyone can upload and explore in the browser.
 - **"Converted via a Python script"** is open. The MVP recommendation is TypeScript in the browser, for instant errors and privacy. Python remains an option for large Pro files.
-- **"Pie charts"** become a donut for the current level, with an optional sunburst and trend chart (confirm in phase 4).
+- **"Pie charts"** become a donut for the current level, plus a trend chart across periods. No sunburst (decided 2026-12-22).
 - **"Download a copy of the CSV"** means both the original file and an export of the current view (confirm in phase 5).
 - **"Support LTR and RTL layouts"** is read as a per-dataset display option: the table and chart can lay out right to left for RTL-language data. The site UI stays English and LTR, and there are no translations (decided 2026-12-20).
 - **"A limited number of free uploads"** is read as saved datasets at one time, not uploads per month (confirm in phase 7).

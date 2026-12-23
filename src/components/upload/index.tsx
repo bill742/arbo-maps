@@ -1,9 +1,11 @@
 "use client";
 
+import { Suspense } from "react";
+
+import Explorer from "@/components/explorer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useImportFlow } from "@/lib/use-import-flow";
 
-import ImportedStep from "./imported-step";
 import ReviewStep from "./review-step";
 import UploadStep from "./upload-step";
 
@@ -21,7 +23,8 @@ const ReadingStep = ({ fileName }: { fileName: string }) => (
 ReadingStep.displayName = "ReadingStep";
 
 /**
- * The import flow on `/explore`: upload, review the columns, import.
+ * The import flow on `/explore`: upload, review the columns, import,
+ * then explore the dataset.
  * @returns The current step
  */
 const ImportFlow = () => {
@@ -30,7 +33,12 @@ const ImportFlow = () => {
 
   if (step.kind === "reading") return <ReadingStep fileName={step.fileName} />;
   if (step.kind === "imported") {
-    return <ImportedStep dataset={step.dataset} onStartOver={flow.startOver} />;
+    // The explorer reads the URL, so it needs a boundary for prerendering.
+    return (
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <Explorer dataset={step.dataset} onStartOver={flow.startOver} />
+      </Suspense>
+    );
   }
   if (step.kind === "review" && flow.validation) {
     return (

@@ -1,6 +1,6 @@
 # Current Feature
 
-**Phase 3: Import, Conversion and Validation.** Users drop a CSV and get a `BudgetDataset`, or a clear list of errors that point to the exact row and cell. Full plan: [`features/03-import-and-validation.md`](features/03-import-and-validation.md).
+**Phase 4: Visualization and Drill-Down.** An imported dataset opens as a table and a chart that stay in sync, and clicking either one drills down. Full plan: [`features/04-visualization.md`](features/04-visualization.md).
 
 ## Status
 
@@ -10,28 +10,31 @@ In progress
 
 Decide before writing code:
 
-- [x] Conversion runs in TypeScript in the browser for the MVP (recommended in the phase plan; Python stays an option for large Pro files)
-- [x] CSV parser: Papa Parse (decided 2026-12-21)
-- [x] Unit tests: Vitest for pure logic, in `src/**/*.test.ts` (decided 2026-12-21)
+- [x] Charting: D3 modules with React rendering the SVG (decided 2026-12-22)
+- [x] Chart types in the MVP: donut and trend chart, no sunburst (decided 2026-12-22)
+- [x] Negative amounts are left out of the donut, with a note; the table shows them (decided 2026-12-22)
 
 Sub-features (one branch and PR each):
 
-- [x] **3.1 Parse and detect columns** (`feature/csv-parse`, [#30](https://github.com/bill742/arbo-maps/pull/30)): Vitest; `src/lib/csv/amount.ts`, `parse.ts` and `detect-columns.ts`
-- [x] **3.2 Validate** (`feature/csv-validate`, [#31](https://github.com/bill742/arbo-maps/pull/31)): `src/lib/csv/validate.ts` returns every `ValidationIssue` in one pass, capped at 200 with a count of the rest; `checkFileSize` enforces 5 MB before the file is read
-- [x] **3.3 Build the tree** (`feature/csv-to-tree`, [#32](https://github.com/bill742/arbo-maps/pull/32)): `src/lib/csv/build-tree.ts` produces a `BudgetDataset` with computed totals and stable ids
-- [ ] **3.4 Upload UI** (`feature/upload-ui`, in progress): drop zone on `/explore`, column mapping (including display direction), error report, toasts, `sessionStorage`, "Try a sample", and the optional JSON download (moved from 3.3, since it needs a button)
+- [ ] **4.1 Explorer state** (`feature/explorer-state`, in progress): URL state, breadcrumb, period and type controls, direction switch, and a basic table to drill down with
+- [ ] **4.2 Drill-down table** (`feature/budget-table`): share, change, sorting, and line item details
+- [ ] **4.3 Donut chart** (`feature/budget-chart`)
+- [ ] **4.4 Deep drill sync** (`feature/drill-sync`)
+- [ ] **4.5 Trend view** (`feature/trend-chart`)
 
 Acceptance criteria:
 
-- Every phase 2 sample imports without errors
-- `broken-budget.csv` reports each mistake with the correct spreadsheet row and column
-- A 5 MB file parses in under 2 seconds without freezing the UI (else move parsing to a Web Worker)
+- Table, chart and breadcrumb always show the same node
+- Reloading a URL restores the exact view, and the back button steps back through it
+- Works with 6 levels and with 200+ children at one level without lag
+- Axe passes, and everything works by keyboard
 - `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build` and `pnpm test` pass; the react-doctor score does not drop
 
 ## Notes
 
-- Security: treat file content as untrusted (render cells as text only) and check the size limit before reading the whole file
-- Checked against `project-spec.md`: CSV upload, conversion to JSON, and validation errors that point to the row and cell are all in the spec
+- Until phase 6, a URL only works in the browser tab that holds the dataset. Opened anywhere else, `/explore` shows the upload step
+- Retry the axe scan skipped in Firefox once the explorer's table exists (see the roadmap's [Known issues](features/00-roadmap.md#known-issues-to-revisit))
+- Checked against `project-spec.md`: tables and pie charts, clicking through data, and LTR and RTL layouts are all in the spec
 
 ## History
 
@@ -50,3 +53,5 @@ Acceptance criteria:
 - 3.1: parse CSV files and detect column roles; hoisted the guide's number formatter; React Doctor comments only when there are issues, [bill742/arbo-maps#30](https://github.com/bill742/arbo-maps/pull/30)
 - 3.2: validate CSV files with row and cell errors; 5 MB file limit, [bill742/arbo-maps#31](https://github.com/bill742/arbo-maps/pull/31)
 - 3.3: build the budget tree from a validated CSV; Tailwind class fixes in the tooltip, [bill742/arbo-maps#32](https://github.com/bill742/arbo-maps/pull/32)
+- 3.4: upload, review and import a CSV on `/explore`, [bill742/arbo-maps#33](https://github.com/bill742/arbo-maps/pull/33)
+- **Phase 3 complete** (2026-12-22): import, conversion and validation, [`features/03-import-and-validation.md`](features/03-import-and-validation.md)

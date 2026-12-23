@@ -201,20 +201,15 @@ test.describe("Explore: import", () => {
     ).toBeVisible();
   });
 
-  test("Verify the summary shows totals and line items", async ({ page }) => {
-    const toast = page.locator("[data-sonner-toast]");
-    await expect(toast).toContainText("Imported Springfield budget");
-    // Let the toast finish fading in, or axe measures it half transparent.
-    await expect
-      .poll(() =>
-        toast.evaluate((element) => getComputedStyle(element).opacity)
-      )
-      .toBe("1");
-    await expect(page.getByText("Revenue, FY2026")).toBeVisible();
-    await expect(page.getByText("22,187,000")).toBeVisible();
-    await expect(page.getByText("Line items")).toBeVisible();
-    await expect(page.locator("dd").last()).toHaveText("25");
-    await expectNoAxeViolations(page);
+  test("Verify importing confirms it and opens the explorer", async ({
+    page,
+  }) => {
+    await expect(page.locator("[data-sonner-toast]")).toContainText(
+      "Imported Springfield budget"
+    );
+    await expect(
+      page.getByRole("region", { name: "Budget table" })
+    ).toBeVisible();
   });
 
   test("Verify the dataset survives a reload until cleared", async ({

@@ -3,12 +3,7 @@ import {
   RESERVED_COLUMNS,
   type ReservedColumn,
 } from "@/lib/csv-format";
-import type {
-  BudgetDataset,
-  BudgetNode,
-  BudgetTreeKey,
-  DisplayDirection,
-} from "@/types/budget";
+import type { DisplayDirection } from "@/types/budget";
 
 import type { DetectedColumn } from "./detect-columns";
 import type { ParsedCsv } from "./parse";
@@ -155,43 +150,4 @@ export const titleFromFileName = (fileName: string) => {
   return words
     ? `${words.charAt(0).toUpperCase()}${words.slice(1)}`
     : "Untitled dataset";
-};
-
-export interface TreeSummary {
-  key: BudgetTreeKey;
-  name: string;
-  /** The latest period with data, if any has data. */
-  period?: string;
-  total?: number;
-}
-
-/** Counts a tree's line items: the nodes with no children. */
-const countLeaves = (node: BudgetNode): number =>
-  node.children.length === 0
-    ? 1
-    : node.children.reduce((sum, child) => sum + countLeaves(child), 0);
-
-/**
- * What the import summary shows: each tree's total for its latest period
- * with data, and the number of line items.
- * @param dataset - The imported dataset
- * @returns One summary per tree, and the line item count
- */
-export const summarizeDataset = (dataset: BudgetDataset) => {
-  const trees: TreeSummary[] = [];
-  let lineItems = 0;
-  for (const [key, root] of Object.entries(dataset.trees)) {
-    if (!root) continue;
-    lineItems += countLeaves(root);
-    const period = [...dataset.meta.periods]
-      .reverse()
-      .find((candidate) => root.values[candidate] !== undefined);
-    trees.push({
-      key: key as BudgetTreeKey,
-      name: root.name,
-      period,
-      total: period ? root.values[period] : undefined,
-    });
-  }
-  return { lineItems, trees };
 };

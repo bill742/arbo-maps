@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress
+Done (completed 2026-12-22, [bill742/arbo-maps#30](https://github.com/bill742/arbo-maps/pull/30) to [#33](https://github.com/bill742/arbo-maps/pull/33))
 
 ## Goals
 

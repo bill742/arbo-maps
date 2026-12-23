@@ -19,6 +19,7 @@ import {
   setDataset,
   subscribeDataset,
 } from "@/lib/dataset-storage";
+import { searchWithoutView } from "@/lib/explorer-view";
 import type { BudgetDataset, DisplayDirection } from "@/types/budget";
 
 /** A file being checked: its rows and the roles its columns are given. */
@@ -45,6 +46,13 @@ const nextFrame = () =>
   new Promise<void>((resolve) => {
     requestAnimationFrame(() => setTimeout(resolve, 0));
   });
+
+/** Drops the last dataset's view from the URL, without a history entry. */
+const clearView = () => {
+  const { pathname, search } = window.location;
+  const next = searchWithoutView(search);
+  if (next !== search) window.history.replaceState(null, "", pathname + next);
+};
 
 /**
  * Drives the upload flow on `/explore`: read a file, review its columns,
@@ -136,6 +144,7 @@ export const useImportFlow = () => {
       title: name,
     });
     toast.success(`Imported ${name}`);
+    clearView();
     if (!setDataset(built)) {
       toast.warning(
         "This file is too large to keep after a reload. It stays until you leave or reload the page."
@@ -146,6 +155,7 @@ export const useImportFlow = () => {
   }, [direction, review, title, validation]);
 
   const startOver = useCallback(() => {
+    clearView();
     setDataset(null);
     setStep({ kind: "upload" });
   }, []);

@@ -47,6 +47,8 @@ test.describe("Explorer", () => {
     await expect(table(page).getByRole("columnheader")).toHaveText([
       "Fund",
       "FY2026",
+      "Share",
+      "Change from FY2025",
     ]);
 
     await drill(page, "General Fund");
@@ -59,11 +61,93 @@ test.describe("Explorer", () => {
     ]);
     const road = table(page).getByRole("row", { name: /Road Maintenance/ });
     await expect(road).toContainText("1,300,000");
-    await expect(road.getByRole("button")).toHaveCount(0);
+    await expect(road).toContainText("+50,000 (+4.0%)");
 
     await breadcrumb(page).getByRole("button", { name: "Expenses" }).click();
     await expect(heading(page)).toHaveText("Expenses");
     await expect(page).toHaveURL(/\/explore$/);
+  });
+
+  test("Verify a line item opens its details in place", async ({ page }) => {
+    await importSample(page, "town-budget.csv");
+    await drill(page, "General Fund");
+    await drill(page, "Public Works");
+    const button = table(page).getByRole("button", {
+      exact: true,
+      name: "Road Maintenance",
+    });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      table(page).getByText("Paving and pothole repair")
+    ).toBeVisible();
+    await expect(table(page).getByText("Row in your file")).toBeVisible();
+    await expect(table(page).getByRole("definition").last()).toHaveText("2");
+
+    await page.keyboard.press("Enter");
+    await expect(table(page).getByText("Row in your file")).toHaveCount(0);
+  });
+
+  test("Verify columns sort, and the sort is kept while drilling down", async ({
+    page,
+  }) => {
+    const csv = [
+      "Fund,Program,FY2025,FY2026",
+      "General,Roads,10,20",
+      "General,Parks,10,30",
+      "General,Snow,10,",
+      "General,Library,10,5",
+    ];
+    await importCsv(page, "sort.csv", Buffer.from(csv.join("\n")));
+    await drill(page, "General");
+    // Firefox crashes on allInnerTexts() here; see "Known issues" in
+    // context/features/00-roadmap.md.
+    const names = table(page).locator("tbody tr td:first-child");
+    const header = table(page).getByRole("columnheader").nth(1);
+    const sortButton = header.getByRole("button");
+    await expect(names).toHaveText(["Roads", "Parks", "Snow", "Library"]);
+
+    await sortButton.click();
+    await expect(header).toHaveAttribute("aria-sort", "descending");
+    await expect(names).toHaveText(["Parks", "Roads", "Library", "Snow"]);
+    await sortButton.click();
+    await expect(header).toHaveAttribute("aria-sort", "ascending");
+    await expect(names).toHaveText(["Library", "Roads", "Parks", "Snow"]);
+
+    await breadcrumb(page).getByRole("button", { name: "Total" }).click();
+    await expect(heading(page)).toHaveText("Total");
+    await expect(header).toHaveAttribute("aria-sort", "ascending");
+    await drill(page, "General");
+    await sortButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(header).not.toHaveAttribute("aria-sort");
+    await expect(names).toHaveText(["Roads", "Parks", "Snow", "Library"]);
+  });
+
+  test("Verify change is left out for the oldest period", async ({ page }) => {
+    await importSample(page, "town-budget.csv");
+    await page.getByRole("combobox", { name: "Period" }).click();
+    await page.getByRole("option", { name: "FY2024" }).click();
+    await expect(table(page).getByRole("columnheader")).toHaveText([
+      "Fund",
+      "FY2024",
+      "Share",
+    ]);
+  });
+
+  test("Verify a file with the newest year first compares the right way", async ({
+    page,
+  }) => {
+    const csv = "Fund,FY2026,FY2025\nParks,150,100\nRoads,50,100";
+    await importCsv(page, "newest.csv", Buffer.from(csv));
+    await expect(table(page).getByRole("columnheader").nth(3)).toHaveText(
+      "Change from FY2025"
+    );
+    const parks = table(page).getByRole("row", { name: /Parks/ });
+    await expect(parks).toContainText("75.0%");
+    await expect(parks).toContainText("+50 (+50.0%)");
   });
 
   test("Verify the whole row is clickable", async ({ page }) => {
@@ -212,6 +296,7 @@ test.describe("Explorer", () => {
     await expect(table(page).getByRole("row", { name: /New/ })).toContainText(
       "No data"
     );
+    await expect(page.getByText("Shares aren't shown here")).toBeVisible();
     await expect(page.getByText("Showing 500 of 1202 rows")).toBeVisible();
     await page.getByRole("button", { name: "Show more" }).click();
     await expect(page.getByText("Showing 1000 of 1202 rows")).toBeVisible();
@@ -222,12 +307,21 @@ test.describe("Explorer", () => {
     );
   });
 
-  test("Verify the explorer has no accessibility issues", async ({ page }) => {
+  test("Verify the explorer has no accessibility issues", async ({
+    browserName,
+    page,
+  }) => {
+    // axe crashes Playwright's Firefox here, as on the review step. See
+    // "Known issues" in context/features/00-roadmap.md.
+    test.skip(browserName === "firefox", "axe crashes Firefox on this page");
     await importSample(page, "rtl-town-budget-arabic.csv");
     await drill(page, "الصندوق العام");
     // The toast fades in and out, and axe would measure it half transparent.
     await page.reload();
     await expect(heading(page)).toHaveText("الصندوق العام");
+    await drill(page, "الأشغال العامة");
+    await table(page).getByRole("button", { name: "صيانة الطرق" }).click();
+    await expect(table(page).getByText("Row in your file")).toBeVisible();
     await expectNoAxeViolations(page);
 
     const themeToggle = page.locator("#themeToggle");

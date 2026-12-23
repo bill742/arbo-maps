@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import type { Sort } from "@/lib/budget-rows";
 import { setDataset } from "@/lib/dataset-storage";
 import { treeKeys } from "@/lib/explorer-view";
+import { previousPeriod } from "@/lib/periods";
 import { useExplorerState } from "@/lib/use-explorer-state";
 import type { BudgetDataset, DisplayDirection } from "@/types/budget";
 
@@ -12,6 +14,7 @@ import Breadcrumb from "./breadcrumb";
 import BudgetTable from "./budget-table";
 import ExplorerControls from "./explorer-controls";
 import ExplorerHeader from "./explorer-header";
+import LineItemDetails from "./line-item-details";
 
 interface ExplorerProps {
   dataset: BudgetDataset;
@@ -45,6 +48,7 @@ const useHeadingFocus = (nodeId?: string) => {
 const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
   const { select, view } = useExplorerState(dataset);
   const headingRef = useHeadingFocus(view?.node.id);
+  const [sort, setSort] = useState<Sort | null>(null);
   const { direction, levelNames, periods } = dataset.meta;
 
   const setDirection = (next: DisplayDirection) => {
@@ -93,16 +97,17 @@ const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
             </div>
             {view.node.children.length > 0 ? (
               <BudgetTable
+                earlier={previousPeriod(periods, view.period)}
                 key={view.node.id}
                 levelName={levelNames[view.node.level] ?? "Name"}
                 node={view.node}
                 onSelect={select}
+                onSortChange={setSort}
                 period={view.period}
+                sort={sort}
               />
             ) : (
-              <p className="text-muted-foreground text-sm" dir="ltr">
-                This is a line item, so there&apos;s nothing below it.
-              </p>
+              <LineItemDetails node={view.node} />
             )}
           </section>
         </>

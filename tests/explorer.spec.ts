@@ -51,7 +51,7 @@ test.describe("Explorer", () => {
 
     await drill(page, "General Fund");
     await drill(page, "Public Works");
-    await expect(page).toHaveURL(/\?node=general-fund\/public-works$/);
+    await expect(page).toHaveURL(/\/explore#node=general-fund\/public-works$/);
     await expect(breadcrumb(page).getByRole("listitem")).toHaveText([
       "Expenses",
       "General Fund",
@@ -97,20 +97,48 @@ test.describe("Explorer", () => {
     await expect(heading(page)).toHaveText("Public Works");
   });
 
+  test("Verify names from the file are never sent to the server", async ({
+    page,
+  }) => {
+    await importSample(page, "town-budget.csv");
+    const sent: string[] = [];
+    page.on("request", (request) =>
+      sent.push(
+        `${request.url()} ${request.headers().referer ?? ""} ${request.postData() ?? ""}`
+      )
+    );
+    await drill(page, "General Fund");
+    await page.reload();
+    await expect(heading(page)).toHaveText("General Fund");
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.filter((text) => text.includes("general-fund"))).toEqual([]);
+  });
+
+  test("Verify the skip link keeps the view", async ({ page }) => {
+    await importSample(page, "town-budget.csv");
+    await drill(page, "General Fund");
+    await page.getByRole("link", { name: /skip/i }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/explore#node=general-fund$/);
+    await expect(heading(page)).toHaveText("General Fund");
+    await drill(page, "Public Works");
+    await expect(page).toHaveURL(/#node=general-fund\/public-works$/);
+  });
+
   test("Verify switching between expenses and revenue", async ({ page }) => {
     await importSample(page, "town-budget.csv");
     await drill(page, "General Fund");
     await page.getByRole("radio", { name: "Revenue" }).click();
     await expect(heading(page)).toHaveText("Revenue");
     await expect(page.getByText("22,187,000")).toBeVisible();
-    await expect(page).toHaveURL(/\?type=revenue$/);
+    await expect(page).toHaveURL(/\/explore#type=revenue$/);
   });
 
   test("Verify a link to a missing node opens its closest parent", async ({
     page,
   }) => {
     await importSample(page, "town-budget.csv");
-    await page.goto("/explore?node=general-fund/gone&period=FY1999&type=all");
+    await page.goto("/explore#node=general-fund/gone&period=FY1999&type=all");
     await expect(heading(page)).toHaveText("General Fund");
     await expect(table(page).getByRole("columnheader").nth(1)).toHaveText(
       "FY2026"

@@ -1,9 +1,12 @@
 import type { BudgetDataset, BudgetNode, BudgetTreeKey } from "@/types/budget";
 
 /**
- * What the explorer shows, kept in the URL as
- * `?type=expense&period=FY2026&node=general-fund/public-works`. The table,
+ * What the explorer shows, kept in the URL fragment as
+ * `#type=expense&period=FY2026&node=general-fund/public-works`. The table,
  * chart and breadcrumb all read the same view, so they can't disagree.
+ *
+ * It is a fragment, not a query string, because these names come from the
+ * user's file, and browsers never send the fragment to the server.
  */
 export interface ExplorerView {
   /** The selected node: the last one in `trail`. */
@@ -35,6 +38,20 @@ const ID_SEPARATOR = "/";
 export const treeKeys = (dataset: BudgetDataset): BudgetTreeKey[] =>
   TREE_ORDER.filter((key) => dataset.trees[key]);
 
+/** The fragment's parameters. */
+const toParams = (hash: string) => new URLSearchParams(hash.replace(/^#/, ""));
+
+/**
+ * Whether a fragment holds a view, rather than being empty or pointing at a
+ * section, such as the skip link's `#main`.
+ * @param hash - The URL's fragment, with its "#"
+ * @returns True when it sets any part of a view
+ */
+export const isViewHash = (hash: string) => {
+  const params = toParams(hash);
+  return Object.values(PARAMS).some((name) => params.has(name));
+};
+
 /** The latest period this tree has data for, or the last one if none has. */
 const defaultPeriod = (root: BudgetNode, periods: string[]) =>
   [...periods].reverse().find((period) => root.values[period] !== undefined) ??
@@ -60,13 +77,14 @@ const trailTo = (root: BudgetNode, id: string) => {
  * match the dataset falls back: to the first tree, the latest period with
  * data, and the closest parent of the node that exists.
  * @param dataset - The imported dataset
- * @param params - The URL's search params
+ * @param hash - The URL's fragment, with its "#"
  * @returns The view, or null when the dataset has no trees
  */
 export const resolveView = (
   dataset: BudgetDataset,
-  params: Pick<URLSearchParams, "get">
+  hash: string
 ): ExplorerView | null => {
+  const params = toParams(hash);
   const keys = treeKeys(dataset);
   const wanted = params.get(PARAMS.tree);
   const tree = keys.find((key) => key === wanted) ?? keys[0];
@@ -87,21 +105,21 @@ export const resolveView = (
   };
 };
 
-/** The query string, with slashes in node ids left readable. */
-const toSearch = (params: URLSearchParams) => {
+/** The fragment, with slashes in node ids left readable. */
+const toHash = (params: URLSearchParams) => {
   const query = params.toString().replaceAll("%2F", ID_SEPARATOR);
-  return query ? `?${query}` : "";
+  return query ? `#${query}` : "";
 };
 
 /**
- * The query string after a change. Changing the tree goes back to its root,
+ * The fragment after a change. Changing the tree goes back to its root,
  * since node ids belong to one tree. Unrelated parameters are kept.
- * @param search - The current query string
+ * @param hash - The current fragment
  * @param change - What to change
- * @returns The new query string, with its "?", or "" when nothing is left
+ * @returns The new fragment, with its "#", or "" when nothing is left
  */
-export const searchWith = (search: string, change: ViewChange) => {
-  const params = new URLSearchParams(search);
+export const hashWith = (hash: string, change: ViewChange) => {
+  const params = toParams(hash);
   if (change.tree !== undefined) {
     params.set(PARAMS.tree, change.tree);
     params.delete(PARAMS.node);
@@ -109,16 +127,16 @@ export const searchWith = (search: string, change: ViewChange) => {
   if (change.period !== undefined) params.set(PARAMS.period, change.period);
   if (change.node) params.set(PARAMS.node, change.node);
   else if (change.node === "") params.delete(PARAMS.node);
-  return toSearch(params);
+  return toHash(params);
 };
 
 /**
- * The query string with the view removed, for when the dataset changes.
- * @param search - The current query string
- * @returns The new query string, with its "?", or "" when nothing is left
+ * The fragment with the view removed, for when the dataset changes.
+ * @param hash - The current fragment
+ * @returns The new fragment, with its "#", or "" when nothing is left
  */
-export const searchWithoutView = (search: string) => {
-  const params = new URLSearchParams(search);
+export const hashWithoutView = (hash: string) => {
+  const params = toParams(hash);
   for (const name of Object.values(PARAMS)) params.delete(name);
-  return toSearch(params);
+  return toHash(params);
 };

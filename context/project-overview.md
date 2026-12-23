@@ -90,11 +90,11 @@ flowchart LR
 
 ### Explorer state
 
-The **selected path** in the URL is the single source of truth. The table, chart, breadcrumb and search all read and write it, so every view is shareable and the back button works.
+The **selected path** in the URL is the single source of truth. It sits after the `#`, because it holds names from the user's file and browsers never send that part to the server. The table, chart, breadcrumb and search all read and write it, so every view is shareable and the back button works.
 
 ```mermaid
 flowchart TB
-    URL["URL search params<br/>?type=expense&period=FY2026&node=general-fund/public-works"]
+    URL["URL fragment<br/>#type=expense&period=FY2026&node=general-fund/public-works"]
     URL --> H[use-explorer-state hook]
     H --> BC[Breadcrumb]
     H --> TB[Table]

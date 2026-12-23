@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { BudgetDataset, BudgetNode } from "@/types/budget";
 
 import {
+  hashWith,
+  hashWithoutView,
+  isViewHash,
   resolveView,
-  searchWith,
-  searchWithoutView,
   treeKeys,
 } from "./explorer-view";
 
@@ -41,18 +42,17 @@ const DATASET: BudgetDataset = {
   },
 };
 
-const view = (search: string, dataset = DATASET) =>
-  resolveView(dataset, new URLSearchParams(search));
+const view = (hash: string, dataset = DATASET) => resolveView(dataset, hash);
 
 describe("resolveView", () => {
   it("defaults to the first tree's root and its latest period with data", () => {
     expect(view("")).toMatchObject({ period: "FY2026", tree: "expense" });
     expect(view("")?.node.id).toBe("");
-    expect(view("?type=revenue")?.period).toBe("FY2025");
+    expect(view("#type=revenue")?.period).toBe("FY2025");
   });
 
   it("restores a full view", () => {
-    const result = view("?type=expense&period=FY2025&node=general/parks");
+    const result = view("#type=expense&period=FY2025&node=general/parks");
     expect(result?.node.id).toBe("general/parks");
     expect(result?.period).toBe("FY2025");
     expect(result?.trail.map(({ id }) => id)).toEqual([
@@ -63,20 +63,20 @@ describe("resolveView", () => {
   });
 
   it("falls back to the closest parent that exists", () => {
-    expect(view("?node=general/gone/deeper")?.node.id).toBe("general");
-    expect(view("?node=gone")?.node.id).toBe("");
+    expect(view("#node=general/gone/deeper")?.node.id).toBe("general");
+    expect(view("#node=gone")?.node.id).toBe("");
   });
 
   it("ignores a type or period the dataset doesn't have", () => {
-    expect(view("?type=all&period=FY1999")).toMatchObject({
+    expect(view("#type=all&period=FY1999")).toMatchObject({
       period: "FY2026",
       tree: "expense",
     });
-    expect(view("?type=constructor")?.tree).toBe("expense");
+    expect(view("#type=constructor")?.tree).toBe("expense");
   });
 
   it("keeps a period that has no data when it is asked for", () => {
-    expect(view("?period=FY2027")?.period).toBe("FY2027");
+    expect(view("#period=FY2027")?.period).toBe("FY2027");
   });
 
   it("returns null for a dataset with no trees", () => {
@@ -90,35 +90,46 @@ describe("treeKeys", () => {
   });
 });
 
-describe("searchWith", () => {
+describe("hashWith", () => {
   it("sets a node with readable slashes and keeps other parameters", () => {
-    expect(searchWith("?ref=x&period=FY2025", { node: "general/parks" })).toBe(
-      "?ref=x&period=FY2025&node=general/parks"
+    expect(hashWith("#ref=x&period=FY2025", { node: "general/parks" })).toBe(
+      "#ref=x&period=FY2025&node=general/parks"
     );
   });
 
   it("removes the node at the root", () => {
-    expect(searchWith("?node=general", { node: "" })).toBe("");
+    expect(hashWith("#node=general", { node: "" })).toBe("");
   });
 
   it("goes back to the root when the tree changes", () => {
-    expect(searchWith("?period=FY2025&node=general", { tree: "revenue" })).toBe(
-      "?period=FY2025&type=revenue"
+    expect(hashWith("#period=FY2025&node=general", { tree: "revenue" })).toBe(
+      "#period=FY2025&type=revenue"
     );
   });
 
   it("round-trips names in any script and with symbols", () => {
-    const search = searchWith("", { node: "صندوق", period: "Q1 & Q2 +1%" });
-    expect(view(search)?.node.id).toBe("صندوق");
-    expect(new URLSearchParams(search).get("period")).toBe("Q1 & Q2 +1%");
+    const hash = hashWith("", { node: "صندوق", period: "Q1 & Q2 +1%" });
+    expect(view(hash)?.node.id).toBe("صندوق");
+    expect(new URLSearchParams(hash.slice(1)).get("period")).toBe(
+      "Q1 & Q2 +1%"
+    );
   });
 });
 
-describe("searchWithoutView", () => {
+describe("hashWithoutView", () => {
   it("removes only the view", () => {
-    expect(searchWithoutView("?type=expense&period=a&node=b&ref=x")).toBe(
-      "?ref=x"
+    expect(hashWithoutView("#type=expense&period=a&node=b&ref=x")).toBe(
+      "#ref=x"
     );
-    expect(searchWithoutView("?node=b")).toBe("");
+    expect(hashWithoutView("#node=b")).toBe("");
+  });
+});
+
+describe("isViewHash", () => {
+  it("tells a view from an empty fragment or a section link", () => {
+    expect(isViewHash("#node=general")).toBe(true);
+    expect(isViewHash("#ref=x&period=FY2026")).toBe(true);
+    expect(isViewHash("#main")).toBe(false);
+    expect(isViewHash("")).toBe(false);
   });
 });

@@ -18,13 +18,14 @@ In progress
 
 ## State model
 
-The single source of truth is the **selected path** (for example, `["General Fund", "Public Works"]`) plus the **selected period** and **tree type** (expense/revenue). It lives in the URL search params so views are shareable and the back button works:
+The single source of truth is the **selected path** (for example, `["General Fund", "Public Works"]`) plus the **selected period** and **tree type** (expense/revenue). It lives in the URL fragment so views are shareable and the back button works:
 
 ```
-/explore?type=expense&period=FY2026&node=general-fund/public-works
+/explore#type=expense&period=FY2026&node=general-fund/public-works
 ```
 
-- Links use the native `history.pushState`, which Next.js syncs with `useSearchParams`, so drilling down never makes a server request. The explorer sits in a `<Suspense>` boundary so the rest of `/explore` stays static.
+- It is a fragment (after the `#`), not a query string, because it holds names from the user's file. Browsers never send the fragment to the server, so the names stay out of request logs. Analytics drops everything after the path on `/explore` URLs (`src/lib/analytics-redaction.ts`).
+- Links use the native `history.pushState`, so drilling down never makes a server request.
 - Defaults, when a parameter is missing or doesn't match the dataset: the first tree (expenses, then revenue), the latest period with data, and the root. An unknown node falls back to its closest parent that exists.
 - Importing a new file or uploading another clears the parameters.
 - Until datasets are saved (phase 6), a URL only works in the browser tab that holds the dataset.

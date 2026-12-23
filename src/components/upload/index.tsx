@@ -1,7 +1,5 @@
 "use client";
 
-import { Suspense } from "react";
-
 import Explorer from "@/components/explorer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useImportFlow } from "@/lib/use-import-flow";
@@ -33,12 +31,7 @@ const ImportFlow = () => {
 
   if (step.kind === "reading") return <ReadingStep fileName={step.fileName} />;
   if (step.kind === "imported") {
-    // The explorer reads the URL, so it needs a boundary for prerendering.
-    return (
-      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
-        <Explorer dataset={step.dataset} onStartOver={flow.startOver} />
-      </Suspense>
-    );
+    return <Explorer dataset={step.dataset} onStartOver={flow.startOver} />;
   }
   if (step.kind === "review" && flow.validation) {
     return (

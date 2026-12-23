@@ -1,3 +1,4 @@
+import { oldestFirst } from "@/lib/periods";
 import type { BudgetDataset, BudgetNode, BudgetTreeKey } from "@/types/budget";
 
 /**
@@ -54,8 +55,9 @@ export const isViewHash = (hash: string) => {
 
 /** The latest period this tree has data for, or the last one if none has. */
 const defaultPeriod = (root: BudgetNode, periods: string[]) =>
-  [...periods].reverse().find((period) => root.values[period] !== undefined) ??
-  periods.at(-1);
+  oldestFirst(periods).findLast(
+    (period) => root.values[period] !== undefined
+  ) ?? oldestFirst(periods).at(-1);
 
 /** Walks an id from the root, stopping at the closest parent that exists. */
 const trailTo = (root: BudgetNode, id: string) => {

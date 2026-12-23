@@ -46,6 +46,7 @@ Phases 1 to 5 form the **MVP**: a useful public tool without accounts. Phase 9 t
 - [ ] **Firefox crashes during the axe scan of the upload review step** (found 2026-12-22 in 3.4). Playwright's Firefox segfaults (signal 11) when axe scans that step, in most runs against the production build. The scan is skipped in Firefox only, in `tests/explore.spec.ts`; Chromium and WebKit still run it, and Firefox runs every other test.
   - Known so far: it happens only with axe, and only on this step. Removing any single part of the page or any one axe rule doesn't stop it. Seen with Playwright 1.65.2 and `@axe-core/playwright` 4.14.1.
   - Retried in 4.1 (2026-12-22): the review step still crashed in 3 of 6 runs. The explorer, which also has a table, passed 6 of 6, so tables alone are not the cause.
+  - 4.2 (2026-12-23): the explorer now crashes too, so its axe scan is also skipped in Firefox. The crash isn't only axe: `allInnerTexts()` and `allTextContents()` on the table crashed the test runner's Firefox 159 every time, while reading the same cells from page code (`page.evaluate`) worked. That points to Playwright's Firefox rather than the app. `expect(locator).toHaveText([...])` is a safe replacement.
   - When to retry: after a Playwright or axe update, when the explorer adds more tables (phase 4), and at the latest in the phase 9 accessibility audit. Remove the skip and run the test several times in Firefox against the production build. If another page starts crashing, make a minimal reproduction and report it to Playwright.
 
 ## Out of scope (for now)

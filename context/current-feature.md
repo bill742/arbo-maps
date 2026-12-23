@@ -16,8 +16,8 @@ Decide before writing code:
 
 Sub-features (one branch and PR each):
 
-- [ ] **4.1 Explorer state** (`feature/explorer-state`, in progress): URL state, breadcrumb, period and type controls, direction switch, and a basic table to drill down with
-- [ ] **4.2 Drill-down table** (`feature/budget-table`): share, change, sorting, and line item details
+- [x] **4.1 Explorer state** (`feature/explorer-state`): URL state, breadcrumb, period and type controls, direction switch, and a basic table to drill down with
+- [ ] **4.2 Drill-down table** (`feature/budget-table`, in progress): share, change, sorting, and line item details
 - [ ] **4.3 Donut chart** (`feature/budget-chart`)
 - [ ] **4.4 Deep drill sync** (`feature/drill-sync`)
 - [ ] **4.5 Trend view** (`feature/trend-chart`)
@@ -33,7 +33,7 @@ Acceptance criteria:
 ## Notes
 
 - Until phase 6, a URL only works in the browser tab that holds the dataset. Opened anywhere else, `/explore` shows the upload step
-- Retry the axe scan skipped in Firefox once the explorer's table exists (see the roadmap's [Known issues](features/00-roadmap.md#known-issues-to-revisit))
+- The axe scan of the review step is still skipped in Firefox; it was retried in 4.1 (see the roadmap's [Known issues](features/00-roadmap.md#known-issues-to-revisit))
 - Checked against `project-spec.md`: tables and pie charts, clicking through data, and LTR and RTL layouts are all in the spec
 
 ## History
@@ -55,3 +55,4 @@ Acceptance criteria:
 - 3.3: build the budget tree from a validated CSV; Tailwind class fixes in the tooltip, [bill742/arbo-maps#32](https://github.com/bill742/arbo-maps/pull/32)
 - 3.4: upload, review and import a CSV on `/explore`, [bill742/arbo-maps#33](https://github.com/bill742/arbo-maps/pull/33)
 - **Phase 3 complete** (2026-12-22): import, conversion and validation, [`features/03-import-and-validation.md`](features/03-import-and-validation.md)
+- 4.1: explorer with drill-down table, breadcrumb and view in the URL fragment; file names kept out of requests and analytics, [bill742/arbo-maps#34](https://github.com/bill742/arbo-maps/pull/34)

@@ -47,10 +47,13 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 
 ### 4.2 Drill-down table — `feature/budget-table`
 
-- [ ] Rows = children of the current node: name, value for the selected period, share of parent (%), change vs the previous period.
-- [ ] Clicking a row with children drills down. A leaf row shows its details (description, notes, source row number).
-- [ ] Sortable columns. Keyboard accessible (rows are buttons or links).
-- [ ] Number formatting via `Intl.NumberFormat` (currency, compact notation), RTL aware.
+- [x] Rows = children of the current node: name, value for the selected period, share of parent (%), change vs the previous period.
+  - Share is "–" for a whole level when any amount in it is negative, with a note, since the percentages would mislead.
+  - Change shows the amount and the percentage. The percentage is left out when the earlier amount is 0 or negative. The column is hidden for the oldest period.
+  - A file that lists the newest year first is recognized by the years in its period names (`src/lib/periods.ts`).
+- [x] Clicking a row with children drills down. A leaf row opens its details in place (code, description, notes, source row number).
+- [x] Sortable columns: file order at first, rows with no data always last. The sort is kept from level to level. Keyboard accessible (rows are buttons or links).
+- [x] Number formatting via `Intl.NumberFormat`, RTL aware. Amounts are shown in full. Currency symbols wait until a dataset can have a currency (nothing sets `meta.currency` yet), and compact notation is for the charts.
 
 ### 4.3 Donut chart — `feature/budget-chart`
 

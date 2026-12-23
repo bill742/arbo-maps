@@ -51,6 +51,12 @@ describe("resolveView", () => {
     expect(view("#type=revenue")?.period).toBe("FY2025");
   });
 
+  it("defaults to the latest year when the file lists the newest first", () => {
+    const periods = [...DATASET.meta.periods].reverse();
+    const newestFirst = { ...DATASET, meta: { ...DATASET.meta, periods } };
+    expect(view("", newestFirst)?.period).toBe("FY2026");
+  });
+
   it("restores a full view", () => {
     const result = view("#type=expense&period=FY2025&node=general/parks");
     expect(result?.node.id).toBe("general/parks");

@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { useId, useState } from "react";
+import { memo, useId } from "react";
 
 import { TableCell, TableRow } from "@/components/ui/table";
 import type { BudgetRow } from "@/lib/budget-rows";
@@ -8,9 +8,19 @@ import { cn } from "@/lib/utils";
 
 import Amount, { Change, Share } from "./amount";
 import LineItemDetails from "./line-item-details";
+import { sliceBackground } from "./slice-colors";
 
 interface BudgetTableRowProps {
+  /** The color of its slice; undefined with a slice means "Other". */
+  color?: number;
+  hasSlice: boolean;
+  /** Its slice is highlighted in the chart. */
+  highlighted: boolean;
+  onHighlight: (_id: string | null) => void;
   onSelect: (_change: ViewChange) => void;
+  onToggle: (_id: string) => void;
+  /** Its details are open. */
+  open: boolean;
   row: BudgetRow;
   /** Whether there is an earlier period to compare with. */
   showChange: boolean;
@@ -25,15 +35,41 @@ const ROW_BUTTON =
  * below it, opens its details underneath.
  * @returns The row, and the details row while it is open
  */
-const BudgetTableRow = ({ onSelect, row, showChange }: BudgetTableRowProps) => {
-  const [open, setOpen] = useState(false);
+const BudgetTableRow = ({
+  color,
+  hasSlice,
+  highlighted,
+  onHighlight,
+  onSelect,
+  onToggle,
+  open,
+  row,
+  showChange,
+}: BudgetTableRowProps) => {
   const detailsId = useId();
   const { change, node, share, value } = row;
 
   return (
     <>
-      <TableRow className={cn("relative", open && "border-b-0")}>
+      <TableRow
+        className={cn(
+          "relative",
+          open && "border-b-0",
+          highlighted && "bg-muted"
+        )}
+        onBlur={() => onHighlight(null)}
+        onFocus={() => onHighlight(node.id)}
+        onMouseEnter={() => onHighlight(node.id)}
+        onMouseLeave={() => onHighlight(null)}
+      >
         <TableCell className="min-w-48 px-4 py-3 whitespace-normal">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "me-2 inline-block size-2.5 rounded-full",
+              hasSlice && sliceBackground(color)
+            )}
+          />
           {node.children.length > 0 ? (
             <button
               className={cn(ROW_BUTTON, "text-primary font-medium")}
@@ -51,7 +87,7 @@ const BudgetTableRow = ({ onSelect, row, showChange }: BudgetTableRowProps) => {
               aria-controls={open ? detailsId : undefined}
               aria-expanded={open}
               className={ROW_BUTTON}
-              onClick={() => setOpen((current) => !current)}
+              onClick={() => onToggle(node.id)}
               type="button"
             >
               <span dir="auto">{node.name}</span>
@@ -78,7 +114,11 @@ const BudgetTableRow = ({ onSelect, row, showChange }: BudgetTableRowProps) => {
         )}
       </TableRow>
       {open && (
-        <TableRow className="bg-muted/50" id={detailsId}>
+        <TableRow
+          className="bg-muted/50 scroll-my-20"
+          data-details-of={node.id}
+          id={detailsId}
+        >
           <TableCell
             className="px-4 pt-1 pb-4 whitespace-normal"
             colSpan={showChange ? 4 : 3}
@@ -93,4 +133,5 @@ const BudgetTableRow = ({ onSelect, row, showChange }: BudgetTableRowProps) => {
 
 BudgetTableRow.displayName = "BudgetTableRow";
 
-export default BudgetTableRow;
+/** Skips rows that didn't change, since hovering highlights only a few. */
+export default memo(BudgetTableRow);

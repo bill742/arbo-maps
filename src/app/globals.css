@@ -30,15 +30,20 @@
   --am-destructive-foreground: #ffffff;
 
   /* Chart palette, from the treemap shot in the Dribbble collection. Light
-     mode uses darker shades of the same hues so each clears 3:1. */
-  --am-chart-1: #7b6ef6;
+     mode uses darker shades of the same hues so each clears 3:1. The order
+     matters: in a donut each color touches the next, and the last touches the
+     first. Those pairs stay apart for color-blind readers too (OKLab
+     difference of at least 8), so check them again before changing any.
+     "Other" is gray, for the group of small items. */
+  --am-chart-1: #604ed3;
   --am-chart-2: #289d6c;
   --am-chart-3: #338ee5;
-  --am-chart-4: #ad850d;
-  --am-chart-5: #e75397;
-  --am-chart-6: #2b989c;
-  --am-chart-7: #ea5e34;
+  --am-chart-4: #ea5e34;
+  --am-chart-5: #069a9e;
+  --am-chart-6: #ad850d;
+  --am-chart-7: #e75397;
   --am-chart-8: #79941f;
+  --am-chart-other: #56625b;
 }
 
 .dark {
@@ -56,14 +61,15 @@
   --am-destructive: hsl(0, 62.8%, 30.6%);
   --am-destructive-foreground: #ffffff;
 
-  --am-chart-1: #7b6ef6;
+  --am-chart-1: #6b5be1;
   --am-chart-2: #5fd6a4;
   --am-chart-3: #4a9be8;
-  --am-chart-4: #f2c94c;
-  --am-chart-5: #e8579a;
-  --am-chart-6: #3bc4c9;
-  --am-chart-7: #f08a6c;
+  --am-chart-4: #f08a6c;
+  --am-chart-5: #3bc4c9;
+  --am-chart-6: #f2c94c;
+  --am-chart-7: #e8579a;
   --am-chart-8: #b8d94a;
+  --am-chart-other: #606b64;
 }
 
 @theme inline {
@@ -102,6 +108,7 @@
   --color-chart-6: var(--am-chart-6);
   --color-chart-7: var(--am-chart-7);
   --color-chart-8: var(--am-chart-8);
+  --color-chart-other: var(--am-chart-other);
 }
 
 @theme {

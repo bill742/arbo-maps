@@ -57,14 +57,14 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 
 ### 4.3 Donut chart — `feature/budget-chart`
 
-- [ ] Donut of the current node's children. The center shows the node's name and total.
-- [ ] Hover highlights the slice and the matching table row (and the reverse).
-- [ ] Clicking a slice drills down. Clicking the center goes up one level.
-- [ ] Animated transitions between levels. Respect `prefers-reduced-motion`.
-- [ ] Small slices (< 2%) grouped as "Other", expandable.
-- [ ] Accessible: each slice is focusable with a label; a visually hidden summary for screen readers. The table is the accessible alternative.
-- [ ] Uses the chart palette tokens from phase 1, with correct colors in dark mode.
-- [ ] Check the palette on real data. In light mode, `chart-2` (green) and `chart-6` (teal) are close in color after darkening for 3:1 contrast; keep them apart in slice order, or retune one, and check for color-blind safety.
+- [x] Donut of the current node's children, largest first. The center shows the node's name and total. Items without a positive amount have no slice, with a note when any are negative, and a message replaces the chart when nothing is above 0.
+- [x] Hover and keyboard focus highlight the slice and the matching table row (and the reverse). The center shows the highlighted slice's name, amount and share.
+- [x] Clicking a slice drills down; a line item's slice opens its details in the table. Clicking the center goes up one level.
+- [x] Animated transitions between levels: the opened slice spreads around the ring, and going up shrinks it back. Off with `prefers-reduced-motion`.
+- [x] Small slices (< 2%) grouped as "Other" when there are at least two. With more than 8 items, the 7 largest are shown and the rest are grouped. Clicking "Other" shows only its items; the center goes back.
+- [x] Accessible: each slice is focusable with a label; a visually hidden summary for screen readers. The table is the accessible alternative, and its color dots are the chart's legend.
+- [x] Uses the chart palette tokens from phase 1, with correct colors in dark mode. An item keeps its color when the period changes.
+- [x] Palette checked for color-blind safety. The colors were reordered, violet and teal were adjusted, and a gray was added for "Other". Colors that touch around the ring, including the last and the first, differ by at least 8 (OKLab) with red-green color blindness.
 
 ### 4.4 Deep drill sync — `feature/drill-sync`
 

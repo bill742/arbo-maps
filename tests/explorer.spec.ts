@@ -20,6 +20,8 @@ const importSample = (page: Page, file: string) =>
 
 const table = (page: Page) =>
   page.getByRole("region", { name: "Budget table" });
+const chart = (page: Page) =>
+  page.getByRole("figure", { name: "Budget chart" });
 const breadcrumb = (page: Page) =>
   page.getByRole("navigation", { name: "Breadcrumb" });
 const heading = (page: Page) => page.locator("#explorer-node");
@@ -148,6 +150,152 @@ test.describe("Explorer", () => {
     const parks = table(page).getByRole("row", { name: /Parks/ });
     await expect(parks).toContainText("75.0%");
     await expect(parks).toContainText("+50 (+50.0%)");
+  });
+
+  test("Verify the chart drills down, and its middle goes back up", async ({
+    page,
+  }) => {
+    await importSample(page, "town-budget.csv");
+    // At the top there is nowhere to go up to.
+    await expect(
+      chart(page).getByRole("button", { name: /Back to/ })
+    ).toHaveCount(0);
+    // A real click, in the middle of the slice's band.
+    const slice = chart(page).getByRole("button", { name: /^General Fund, / });
+    await slice.scrollIntoViewIfNeeded();
+    const point = await slice.evaluate((path: SVGPathElement) => {
+      const matrix = path.getScreenCTM();
+      if (!matrix) throw new Error("The slice isn't on screen");
+      const inside = new DOMPoint(81, 0).matrixTransform(matrix);
+      return { x: inside.x, y: inside.y };
+    });
+    await page.mouse.click(point.x, point.y);
+    await expect(heading(page)).toHaveText("General Fund");
+    await expect(page).toHaveURL(/#node=general-fund$/);
+
+    const publicWorks = chart(page).getByRole("button", {
+      name: /^Public Works, /,
+    });
+    await publicWorks.focus();
+    await page.keyboard.press("Enter");
+    await expect(heading(page)).toHaveText("Public Works");
+    await expect(heading(page)).toBeFocused();
+    await expect(
+      chart(page).getByRole("button", {
+        name: "Road Maintenance, 1,300,000, 67.3%",
+      })
+    ).toBeVisible();
+
+    await chart(page)
+      .getByRole("button", { name: /Back to General Fund/ })
+      .click();
+    await expect(heading(page)).toHaveText("General Fund");
+    await page.goBack();
+    await expect(heading(page)).toHaveText("Public Works");
+  });
+
+  test("Verify a line item's slice opens its details in the table", async ({
+    page,
+  }) => {
+    await importSample(page, "town-budget.csv");
+    await drill(page, "General Fund");
+    await drill(page, "Public Works");
+    const slice = chart(page).getByRole("button", { name: /^Snow Removal, / });
+    await slice.focus();
+    await page.keyboard.press("Space");
+    await expect(table(page).getByText("Plowing and salt")).toBeInViewport();
+    await expect(slice).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      table(page).getByRole("button", { name: "Snow Removal" })
+    ).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Space");
+    await expect(table(page).getByText("Plowing and salt")).toHaveCount(0);
+  });
+
+  test("Verify the chart and table highlight each other", async ({ page }) => {
+    await importSample(page, "town-budget.csv");
+    await drill(page, "General Fund");
+    await drill(page, "Public Works");
+    const slice = (name: RegExp) => chart(page).getByRole("button", { name });
+    const row = table(page).getByRole("row", { name: /Snow Removal/ });
+
+    await row.hover();
+    await expect(slice(/^Road Maintenance, /)).toHaveClass(/opacity-35/);
+    await expect(slice(/^Snow Removal, /)).not.toHaveClass(/opacity-35/);
+    await expect(chart(page).getByText("410K")).toBeVisible();
+
+    await page.mouse.move(0, 0);
+    await expect(chart(page).getByText("1.9M")).toBeVisible();
+    await slice(/^Snow Removal, /).focus();
+    await expect(row).toHaveClass(/(^| )bg-muted( |$)/);
+  });
+
+  test("Verify small items are grouped as Other and can be opened", async ({
+    page,
+  }) => {
+    const rows = Array.from({ length: 10 }, (_, index) => `Item ${index},10`);
+    await importCsv(
+      page,
+      "many.csv",
+      Buffer.from(`Fund,FY2026\n${rows.join("\n")}`)
+    );
+    const slices = chart(page).locator("path[role=button]");
+    const other = chart(page).getByRole("button", {
+      name: "Other, 3 smaller items, 30, 30.0%",
+    });
+    await expect(slices).toHaveCount(8);
+    await other.focus();
+    await page.keyboard.press("Enter");
+    await expect(slices).toHaveCount(3);
+    await expect(chart(page)).toBeFocused();
+    await expect(heading(page)).toHaveText("Total");
+
+    await chart(page)
+      .getByRole("button", { name: /Back to the larger items/ })
+      .click();
+    await expect(slices).toHaveCount(8);
+  });
+
+  test("Verify the chart with negative amounts, and with nothing to draw", async ({
+    page,
+  }) => {
+    const csv = "Fund,FY2025,FY2026\nTaxes,100,-5\nRefunds,-20,-20";
+    await importCsv(page, "negative.csv", Buffer.from(csv));
+    await expect(page.getByText("There's no chart here")).toBeVisible();
+    await page.getByRole("combobox", { name: "Period" }).click();
+    await page.getByRole("option", { name: "FY2025" }).click();
+    await expect(chart(page).locator("path[role=button]")).toHaveCount(1);
+    await expect(
+      chart(page).getByRole("button", { exact: true, name: "Taxes, 100" })
+    ).toBeVisible();
+    await expect(
+      chart(page).getByText("Negative amounts are only in the table.")
+    ).toBeVisible();
+  });
+
+  test("Verify slices move between levels, but not with reduced motion", async ({
+    page,
+  }) => {
+    await importSample(page, "town-budget.csv");
+    // Counts how often the slices are redrawn after a level opens.
+    const redraws = async (name: string) => {
+      await page.evaluate(() => {
+        const state = window as unknown as { redraws: number };
+        state.redraws = 0;
+        new MutationObserver((changes) => {
+          state.redraws += changes.length;
+        }).observe(document.body, { attributeFilter: ["d"], subtree: true });
+      });
+      await drill(page, name);
+      await page.waitForTimeout(700);
+      return page.evaluate(
+        () => (window as unknown as { redraws: number }).redraws
+      );
+    };
+    expect(await redraws("General Fund")).toBeGreaterThan(3);
+    await page.reload();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await redraws("Public Works")).toBe(0);
   });
 
   test("Verify the whole row is clickable", async ({ page }) => {

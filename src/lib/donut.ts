@@ -230,3 +230,31 @@ export const startSpan = (from: Donut, to: Donut): Span | null => {
   }
   return null;
 };
+
+/** One step of a transition: which donut moves, and where it starts. */
+export interface DonutMove {
+  donut: Donut;
+  span: Span;
+}
+
+/**
+ * The steps from one donut to another. Going down several levels opens each
+ * one in turn; anything else is a single step.
+ * @param from - The donut before
+ * @param passing - The donuts of the levels in between, from the top
+ * @param to - The new donut
+ * @returns The steps in order, or none when nothing should move
+ */
+export const donutMoves = (
+  from: Donut,
+  passing: readonly Donut[],
+  to: Donut
+): DonutMove[] => {
+  if (from.tree !== to.tree) return [];
+  const between = passing.filter(({ nodeId }) => isBelow(nodeId, from.nodeId));
+  const stops = [from, ...between, to];
+  return stops.slice(1).flatMap((donut, index) => {
+    const span = startSpan(stops[index], donut);
+    return span ? [{ donut, span }] : [];
+  });
+};

@@ -10,11 +10,16 @@ import type { BudgetDataset, BudgetNode, BudgetTreeKey } from "@/types/budget";
  * user's file, and browsers never send the fragment to the server.
  */
 export interface ExplorerView {
-  /** The selected node: the last one in `trail`. */
+  /**
+   * The line item the URL points at. It has nothing below it, so its level is
+   * shown, with the item open in the table.
+   */
+  item?: BudgetNode;
+  /** The level shown: the last node in `trail`. */
   node: BudgetNode;
   /** The selected period, or undefined when the dataset has none. */
   period?: string;
-  /** From the root to the selected node, for the breadcrumb. */
+  /** From the root to `node`, for the breadcrumb. */
   trail: BudgetNode[];
   tree: BudgetTreeKey;
 }
@@ -96,7 +101,11 @@ export const resolveView = (
   const { periods } = dataset.meta;
   const period = params.get(PARAMS.period);
   const trail = trailTo(root, params.get(PARAMS.node) ?? "");
+  const last = trail[trail.length - 1];
+  const item =
+    trail.length > 1 && last.children.length === 0 ? trail.pop() : undefined;
   return {
+    item,
     node: trail[trail.length - 1],
     period:
       period !== null && periods.includes(period)
@@ -105,6 +114,55 @@ export const resolveView = (
     trail,
     tree,
   };
+};
+
+/** How the explorer got to a level, and where the reader should carry on. */
+export interface Arrival {
+  /** False for the first view, such as after a reload. */
+  moved: boolean;
+  /** The levels between the last one and this one, when going down several. */
+  passing: BudgetNode[];
+  /** The table row to land on. Without one, it's the level's heading. */
+  rowId?: string;
+}
+
+/**
+ * Whether two views show the same level, and the same line item in it.
+ * @param a - A view
+ * @param b - Another view
+ * @returns False when the level, item or tree differs
+ */
+export const isSamePlace = (a: ExplorerView | null, b: ExplorerView | null) =>
+  a?.tree === b?.tree &&
+  a?.node.id === b?.node.id &&
+  a?.item?.id === b?.item?.id;
+
+/**
+ * Works out how one view leads to the next. Going up lands on the row of the
+ * level it came from, and a link to a line item lands on that item.
+ * @param from - The view before, or null at the start
+ * @param to - The new view
+ * @returns Where to land, and the levels passed on the way down
+ */
+export const arrivalAt = (
+  from: ExplorerView | null,
+  to: ExplorerView | null
+): Arrival => {
+  const start = { moved: from !== null, passing: [], rowId: to?.item?.id };
+  if (!from || !to || from.tree !== to.tree) return start;
+
+  const holds = (upper: ExplorerView, lower: ExplorerView) =>
+    lower.trail[upper.trail.length - 1]?.id === upper.node.id;
+  if (holds(from, to)) {
+    return { ...start, passing: to.trail.slice(from.trail.length, -1) };
+  }
+  if (holds(to, from)) {
+    return {
+      ...start,
+      rowId: start.rowId ?? from.trail[to.trail.length].id,
+    };
+  }
+  return start;
 };
 
 /** The fragment, with slashes in node ids left readable. */

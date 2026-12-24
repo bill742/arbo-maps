@@ -3,7 +3,12 @@
 import { type RefObject, useEffect, useRef } from "react";
 
 import { hasNegativeChild } from "@/lib/budget-rows";
-import { type Donut, type DonutSlice as Slice, OTHER_ID } from "@/lib/donut";
+import {
+  type Donut,
+  type DonutSlice as Slice,
+  OTHER_ID,
+  slicePath,
+} from "@/lib/donut";
 import { formatShare } from "@/lib/format-amount";
 import {
   type DonutHistory,
@@ -13,6 +18,7 @@ import type { BudgetNode } from "@/types/budget";
 
 import DonutCenter from "./donut-center";
 import DonutSlice from "./donut-slice";
+import { sliceFill } from "./slice-colors";
 
 interface BudgetChartProps {
   donut: Donut;
@@ -28,8 +34,25 @@ interface BudgetChartProps {
   openIds: ReadonlySet<string>;
   /** The name of the level above, if there is one. */
   parentName?: string;
+  /** The donuts of the levels passed on the way down, shown only in motion. */
+  passing: readonly Donut[];
   period?: string;
 }
+
+/** A donut passed on the way to a deeper level. It can't be used. */
+const PassingDonut = ({ slices }: { slices: Slice[] }) => (
+  <g aria-hidden="true" display="none" pointerEvents="none">
+    {slices.map((slice) => (
+      <path
+        className={`stroke-background stroke-[1.5] ${sliceFill(slice.color)}`}
+        d={slicePath(slice)}
+        key={slice.id}
+      />
+    ))}
+  </g>
+);
+
+PassingDonut.displayName = "PassingDonut";
 
 const nameOf = (slice: Slice) =>
   slice.id === OTHER_ID ? "Other" : slice.nodes[0].name;
@@ -64,9 +87,10 @@ const BudgetChart = ({
   onPress,
   openIds,
   parentName,
+  passing,
   period,
 }: BudgetChartProps) => {
-  const groupRef = useDonutTransition(donut, historyRef);
+  const layersRef = useDonutTransition(donut, passing, historyRef);
   const figureRef = useKeepFocus(donut.otherDepth);
   const { otherDepth, slices, total } = donut;
   const hasNegative = hasNegativeChild(node, period);
@@ -100,22 +124,28 @@ const BudgetChart = ({
       </p>
       <div className="relative mx-auto aspect-square w-full max-w-72">
         <svg className="size-full" viewBox="-100 -100 200 200">
-          <g ref={groupRef}>
-            {slices.map((slice) => (
-              <DonutSlice
-                dimmed={highlighted !== undefined && highlighted !== slice}
-                expanded={
-                  slice.id !== OTHER_ID && slice.nodes[0].children.length === 0
-                    ? openIds.has(slice.id)
-                    : undefined
-                }
-                key={slice.id}
-                onHighlight={onHighlight}
-                onPress={onPress}
-                share={shareOf(slice.value)}
-                slice={slice}
-              />
+          <g ref={layersRef}>
+            {passing.map(({ nodeId, slices: passed }) => (
+              <PassingDonut key={nodeId} slices={passed} />
             ))}
+            <g>
+              {slices.map((slice) => (
+                <DonutSlice
+                  dimmed={highlighted !== undefined && highlighted !== slice}
+                  expanded={
+                    slice.id !== OTHER_ID &&
+                    slice.nodes[0].children.length === 0
+                      ? openIds.has(slice.id)
+                      : undefined
+                  }
+                  key={slice.id}
+                  onHighlight={onHighlight}
+                  onPress={onPress}
+                  share={shareOf(slice.value)}
+                  slice={slice}
+                />
+              ))}
+            </g>
           </g>
         </svg>
         <DonutCenter

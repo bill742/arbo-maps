@@ -37,6 +37,8 @@ interface BudgetTableProps {
   /** Line items with their details open. */
   openIds: ReadonlySet<string>;
   period?: string;
+  /** A row to show even when it's past the rows shown at first. */
+  revealId?: string;
   /** The chart slice each item belongs to, for its color. */
   slicesByNode: ReadonlyMap<string, DonutSlice>;
   /** Kept by the parent, so it stays the same from level to level. */
@@ -60,6 +62,7 @@ const BudgetTable = ({
   onToggle,
   openIds,
   period,
+  revealId,
   slicesByNode,
   sort,
 }: BudgetTableProps) => {
@@ -68,12 +71,11 @@ const BudgetTable = ({
     () => sortRows(budgetRows(node, period, earlier), sort),
     [earlier, node, period, sort]
   );
-  // An item opened from the chart can be further down than the rows shown.
-  const lastOpen =
-    openIds.size > 0
-      ? rows.findLastIndex(({ node: { id } }) => openIds.has(id))
-      : -1;
-  const shown = Math.max(limit, lastOpen + 1);
+  // The row to land on, or an item opened from the chart, can be further down.
+  const lastNeeded = rows.findLastIndex(
+    ({ node: { id } }) => id === revealId || openIds.has(id)
+  );
+  const shown = Math.max(limit, lastNeeded + 1);
   const showChange = earlier !== undefined;
   const header = {
     onSort: (column: SortKey) => onSortChange(nextSort(sort, column)),

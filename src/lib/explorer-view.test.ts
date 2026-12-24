@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { BudgetDataset, BudgetNode } from "@/types/budget";
 
 import {
+  arrivalAt,
   hashWith,
   hashWithoutView,
   isViewHash,
@@ -58,14 +59,18 @@ describe("resolveView", () => {
   });
 
   it("restores a full view", () => {
-    const result = view("#type=expense&period=FY2025&node=general/parks");
-    expect(result?.node.id).toBe("general/parks");
+    const result = view("#type=expense&period=FY2025&node=general");
+    expect(result?.node.id).toBe("general");
+    expect(result?.item).toBeUndefined();
     expect(result?.period).toBe("FY2025");
-    expect(result?.trail.map(({ id }) => id)).toEqual([
-      "",
-      "general",
-      "general/parks",
-    ]);
+    expect(result?.trail.map(({ id }) => id)).toEqual(["", "general"]);
+  });
+
+  it("shows the level of a line item, and names the item", () => {
+    const result = view("#node=general/parks");
+    expect(result?.node.id).toBe("general");
+    expect(result?.item?.id).toBe("general/parks");
+    expect(result?.trail.map(({ id }) => id)).toEqual(["", "general"]);
   });
 
   it("falls back to the closest parent that exists", () => {
@@ -115,7 +120,7 @@ describe("hashWith", () => {
 
   it("round-trips names in any script and with symbols", () => {
     const hash = hashWith("", { node: "صندوق", period: "Q1 & Q2 +1%" });
-    expect(view(hash)?.node.id).toBe("صندوق");
+    expect(view(hash)?.item?.id).toBe("صندوق");
     expect(new URLSearchParams(hash.slice(1)).get("period")).toBe(
       "Q1 & Q2 +1%"
     );
@@ -137,5 +142,54 @@ describe("isViewHash", () => {
     expect(isViewHash("#ref=x&period=FY2026")).toBe(true);
     expect(isViewHash("#main")).toBe(false);
     expect(isViewHash("")).toBe(false);
+  });
+});
+
+describe("arrivalAt", () => {
+  const deep = node("", { FY2026: 1 }, [
+    node("a", { FY2026: 1 }, [
+      node("a/b", { FY2026: 1 }, [
+        node("a/b/c", { FY2026: 1 }, [node("a/b/c/d", { FY2026: 1 })]),
+      ]),
+    ]),
+    node("z", { FY2026: 1 }, [node("z/y", { FY2026: 1 })]),
+  ]);
+  const dataset = { ...DATASET, trees: { expense: deep, revenue: deep } };
+  const arrive = (from: string | null, to: string) => {
+    const { passing, ...rest } = arrivalAt(
+      from === null ? null : view(from, dataset),
+      view(to, dataset)
+    );
+    return { ...rest, passing: passing.map(({ id }) => id) };
+  };
+
+  it("lands nowhere at the start, unless the link is to a line item", () => {
+    expect(arrive(null, "#node=a/b")).toMatchObject({
+      moved: false,
+      passing: [],
+      rowId: undefined,
+    });
+    expect(arrive(null, "#node=a/b/c/d").rowId).toBe("a/b/c/d");
+  });
+
+  it("lists the levels passed on the way down", () => {
+    expect(arrive("", "#node=a").passing).toEqual([]);
+    expect(arrive("", "#node=a/b/c").passing).toEqual(["a", "a/b"]);
+    expect(arrive("#node=a", "#node=a/b/c/d")).toMatchObject({
+      passing: ["a/b"],
+      rowId: "a/b/c/d",
+    });
+  });
+
+  it("lands on the row it came from on the way up", () => {
+    expect(arrive("#node=a/b/c", "#node=a/b").rowId).toBe("a/b/c");
+    expect(arrive("#node=a/b/c", "").rowId).toBe("a");
+  });
+
+  it("lands on the heading after moving sideways or to another tree", () => {
+    const heading = { moved: true, passing: [], rowId: undefined };
+    expect(arrive("#node=a/b", "#node=z")).toEqual(heading);
+    expect(arrive("#node=a/b", "#type=revenue")).toEqual(heading);
+    expect(arrive("", "#type=revenue&node=a/b")).toEqual(heading);
   });
 });

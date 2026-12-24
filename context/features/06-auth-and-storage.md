@@ -52,7 +52,7 @@ The full diagram is in [`project-overview.md`](../project-overview.md#database-m
 
 - [ ] "Save" from the explorer: uploads the original CSV and the JSON, creates the dataset row. Server Actions return `{ success, data, error }`.
 - [ ] Re-validate on the server before saving (never trust the client's parse).
-- [ ] Route `/d/[slug]` renders a saved dataset in the explorer (server component loads the JSON).
+- [ ] Route `/d/[slug]` renders a saved dataset in the explorer (server component loads the JSON). Show loading skeletons for the chart and table (moved from phase 4).
 - [ ] Rename, replace the file (re-upload), delete.
 
 ### 6.3 Dashboard — `feature/dashboard`

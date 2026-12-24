@@ -12,6 +12,7 @@ import {
   type SortKey,
   sortRows,
 } from "@/lib/budget-rows";
+import type { DonutSlice } from "@/lib/donut";
 import type { ViewChange } from "@/lib/explorer-view";
 import type { BudgetNode } from "@/types/budget";
 
@@ -24,29 +25,42 @@ const PAGE_SIZE = 500;
 interface BudgetTableProps {
   /** The period to compare with, if there is one before `period`. */
   earlier?: string;
+  /** The slice highlighted in the chart, whose rows are marked. */
+  highlightedSliceId: string | null;
   /** The name of the level the rows are at, such as "Department". */
   levelName: string;
   node: BudgetNode;
+  onHighlight: (_id: string | null) => void;
   onSelect: (_change: ViewChange) => void;
   onSortChange: (_sort: Sort | null) => void;
+  onToggle: (_id: string) => void;
+  /** Line items with their details open. */
+  openIds: ReadonlySet<string>;
   period?: string;
+  /** The chart slice each item belongs to, for its color. */
+  slicesByNode: ReadonlyMap<string, DonutSlice>;
   /** Kept by the parent, so it stays the same from level to level. */
   sort: Sort | null;
 }
 
 /**
  * The selected node's children: their amounts, shares of the total and change
- * from the period before. Give it a `key` of the node's id, so each node
- * starts from its first rows.
+ * from the period before. The dots match the chart's slices, so the table is
+ * also its legend.
  * @returns The table, and a button for more rows on very long levels
  */
 const BudgetTable = ({
   earlier,
+  highlightedSliceId,
   levelName,
   node,
+  onHighlight,
   onSelect,
   onSortChange,
+  onToggle,
+  openIds,
   period,
+  slicesByNode,
   sort,
 }: BudgetTableProps) => {
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -54,6 +68,12 @@ const BudgetTable = ({
     () => sortRows(budgetRows(node, period, earlier), sort),
     [earlier, node, period, sort]
   );
+  // An item opened from the chart can be further down than the rows shown.
+  const lastOpen =
+    openIds.size > 0
+      ? rows.findLastIndex(({ node: { id } }) => openIds.has(id))
+      : -1;
+  const shown = Math.max(limit, lastOpen + 1);
   const showChange = earlier !== undefined;
   const header = {
     onSort: (column: SortKey) => onSortChange(nextSort(sort, column)),
@@ -92,14 +112,25 @@ const BudgetTable = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.slice(0, limit).map((row) => (
-              <BudgetTableRow
-                key={row.node.id}
-                onSelect={onSelect}
-                row={row}
-                showChange={showChange}
-              />
-            ))}
+            {rows.slice(0, shown).map((row) => {
+              const slice = slicesByNode.get(row.node.id);
+              return (
+                <BudgetTableRow
+                  color={slice?.color}
+                  hasSlice={slice !== undefined}
+                  highlighted={
+                    slice !== undefined && slice.id === highlightedSliceId
+                  }
+                  key={row.node.id}
+                  onHighlight={onHighlight}
+                  onSelect={onSelect}
+                  onToggle={onToggle}
+                  open={openIds.has(row.node.id)}
+                  row={row}
+                  showChange={showChange}
+                />
+              );
+            })}
           </TableBody>
         </table>
       </div>
@@ -108,13 +139,13 @@ const BudgetTable = ({
           Shares aren&apos;t shown here because some amounts are negative.
         </p>
       )}
-      {rows.length > limit && (
+      {rows.length > shown && (
         <div className="flex flex-wrap items-center gap-3" dir="ltr">
           <p className="text-muted-foreground text-sm">
-            Showing {limit} of {rows.length} rows
+            Showing {shown} of {rows.length} rows
           </p>
           <Button
-            onClick={() => setLimit((current) => current + PAGE_SIZE)}
+            onClick={() => setLimit(shown + PAGE_SIZE)}
             size="sm"
             variant="outline"
           >

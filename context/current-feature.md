@@ -17,8 +17,8 @@ Decide before writing code:
 Sub-features (one branch and PR each):
 
 - [x] **4.1 Explorer state** (`feature/explorer-state`): URL state, breadcrumb, period and type controls, direction switch, and a basic table to drill down with
-- [ ] **4.2 Drill-down table** (`feature/budget-table`, in progress): share, change, sorting, and line item details
-- [ ] **4.3 Donut chart** (`feature/budget-chart`)
+- [x] **4.2 Drill-down table** (`feature/budget-table`): share, change, sorting, and line item details
+- [ ] **4.3 Donut chart** (`feature/budget-chart`, in progress)
 - [ ] **4.4 Deep drill sync** (`feature/drill-sync`)
 - [ ] **4.5 Trend view** (`feature/trend-chart`)
 
@@ -56,3 +56,4 @@ Acceptance criteria:
 - 3.4: upload, review and import a CSV on `/explore`, [bill742/arbo-maps#33](https://github.com/bill742/arbo-maps/pull/33)
 - **Phase 3 complete** (2026-12-22): import, conversion and validation, [`features/03-import-and-validation.md`](features/03-import-and-validation.md)
 - 4.1: explorer with drill-down table, breadcrumb and view in the URL fragment; file names kept out of requests and analytics, [bill742/arbo-maps#34](https://github.com/bill742/arbo-maps/pull/34)
+- 4.2: share, change, sorting and line item details in the budget table, [bill742/arbo-maps#35](https://github.com/bill742/arbo-maps/pull/35)

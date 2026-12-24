@@ -1,16 +1,9 @@
 import type { BudgetChange } from "@/lib/budget-rows";
+import { formatAmount, formatShare } from "@/lib/format-amount";
 
-const AMOUNT_FORMAT = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-});
 const CHANGE_FORMAT = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
   signDisplay: "exceptZero",
-});
-const SHARE_FORMAT = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 1,
-  minimumFractionDigits: 1,
-  style: "percent",
 });
 const CHANGE_RATIO_FORMAT = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
@@ -18,8 +11,6 @@ const CHANGE_RATIO_FORMAT = new Intl.NumberFormat("en-US", {
   signDisplay: "exceptZero",
   style: "percent",
 });
-/** The smallest share that doesn't round down to 0.0%. */
-const MIN_SHARE = 0.0005;
 
 /** Stands in for a value that can't be worked out. */
 const NotAvailable = () => (
@@ -42,7 +33,7 @@ const Amount = ({ value }: { value?: number }) =>
     <span className="text-muted-foreground font-normal">No data</span>
   ) : (
     <span className="tabular-nums" dir="ltr">
-      {AMOUNT_FORMAT.format(value)}
+      {formatAmount(value)}
     </span>
   );
 
@@ -58,7 +49,7 @@ export const Share = ({ value }: { value?: number }) =>
     <NotAvailable />
   ) : (
     <span className="tabular-nums" dir="ltr">
-      {value > 0 && value < MIN_SHARE ? "<0.1%" : SHARE_FORMAT.format(value)}
+      {formatShare(value)}
     </span>
   );
 

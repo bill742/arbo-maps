@@ -53,53 +53,56 @@ const BudgetTableRow = ({
     <>
       <TableRow
         className={cn(
-          "relative",
+          "focus-within:bg-muted relative scroll-mt-32 scroll-mb-4 md:scroll-mt-24",
           open && "border-b-0",
           highlighted && "bg-muted"
         )}
+        data-row={node.id}
         onBlur={() => onHighlight(null)}
         onFocus={() => onHighlight(node.id)}
         onMouseEnter={() => onHighlight(node.id)}
         onMouseLeave={() => onHighlight(null)}
       >
         <TableCell className="min-w-48 px-4 py-3 whitespace-normal">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "me-2 inline-block size-2.5 rounded-full",
-              hasSlice && sliceBackground(color)
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-2.5 shrink-0 rounded-full",
+                hasSlice && sliceBackground(color)
+              )}
+            />
+            {node.children.length > 0 ? (
+              <button
+                className={cn(ROW_BUTTON, "text-primary font-medium")}
+                onClick={() => onSelect({ node: node.id })}
+                type="button"
+              >
+                <span dir="auto">{node.name}</span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0 rtl:rotate-180"
+                />
+              </button>
+            ) : (
+              <button
+                aria-controls={open ? detailsId : undefined}
+                aria-expanded={open}
+                className={ROW_BUTTON}
+                onClick={() => onToggle(node.id)}
+                type="button"
+              >
+                <span dir="auto">{node.name}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    "text-muted-foreground size-4 shrink-0 transition-transform",
+                    open && "rotate-180"
+                  )}
+                />
+              </button>
             )}
-          />
-          {node.children.length > 0 ? (
-            <button
-              className={cn(ROW_BUTTON, "text-primary font-medium")}
-              onClick={() => onSelect({ node: node.id })}
-              type="button"
-            >
-              <span dir="auto">{node.name}</span>
-              <ChevronRight
-                aria-hidden="true"
-                className="size-4 shrink-0 rtl:rotate-180"
-              />
-            </button>
-          ) : (
-            <button
-              aria-controls={open ? detailsId : undefined}
-              aria-expanded={open}
-              className={ROW_BUTTON}
-              onClick={() => onToggle(node.id)}
-              type="button"
-            >
-              <span dir="auto">{node.name}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className={cn(
-                  "text-muted-foreground size-4 shrink-0 transition-transform",
-                  open && "rotate-180"
-                )}
-              />
-            </button>
-          )}
+          </div>
         </TableCell>
         <TableCell className="px-4 py-3 text-end">
           <Amount value={value} />
@@ -115,7 +118,7 @@ const BudgetTableRow = ({
       </TableRow>
       {open && (
         <TableRow
-          className="bg-muted/50 scroll-my-20"
+          className="bg-muted/50 scroll-mt-32 scroll-mb-4 md:scroll-mt-24"
           data-details-of={node.id}
           id={detailsId}
         >

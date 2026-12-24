@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { BudgetNode } from "@/types/budget";
 
-import { buildDonut, OTHER_ID, slicePath, startSpan } from "./donut";
+import {
+  buildDonut,
+  donutMoves,
+  OTHER_ID,
+  slicePath,
+  startSpan,
+} from "./donut";
 
 const child = (id: string, a: number, b = a): BudgetNode => ({
   children: [],
@@ -122,5 +128,33 @@ describe("startSpan", () => {
     expect(startSpan(top, { ...below, tree: "revenue" })).toBeNull();
     expect(startSpan(top, top)).toBeNull();
     expect(startSpan(donut([], 0, "A", "bb"), below)).toBeNull();
+  });
+});
+
+describe("donutMoves", () => {
+  const top = donut([child("a", 50), child("b", 50)]);
+  const middle = donut([child("b/x", 50)], 0, "A", "b");
+  const deep = donut([child("b/x/y", 50)], 0, "A", "b/x");
+  const played = (...args: Parameters<typeof donutMoves>) =>
+    donutMoves(...args).map((move) => move.donut.nodeId);
+
+  it("opens each level in turn on the way down", () => {
+    expect(played(top, [middle], deep)).toEqual(["b", "b/x"]);
+    expect(played(top, [], middle)).toEqual(["b"]);
+  });
+
+  it("takes one step up, however far", () => {
+    expect(played(deep, [], top)).toEqual([""]);
+  });
+
+  it("doesn't replay the levels passed when only Other opens", () => {
+    const closed = donut(many(20), 0, "A", "b/x");
+    const open = donut(many(20), 1, "A", "b/x");
+    expect(played(closed, [middle], open)).toEqual(["b/x"]);
+    expect(played(closed, [middle], closed)).toEqual([]);
+  });
+
+  it("doesn't move from another tree", () => {
+    expect(played({ ...top, tree: "revenue" }, [middle], deep)).toEqual([]);
   });
 });

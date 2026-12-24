@@ -68,8 +68,10 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 
 ### 4.4 Deep drill sync — `feature/drill-sync`
 
-- [ ] Selecting a node several levels deep (from a link or, later, search) animates the chart through each level, or jumps straight there with reduced motion.
-- [ ] Table scroll position and focus follow the selection.
+- [x] Jumping down several levels (a changed link, browser history or, later, search) plays the chart through each level, at most a second in total. The table, heading and breadcrumb show the final level right away. Going up is a single move. Opening or reloading a link doesn't animate, and neither does reduced motion.
+- [x] A link to a line item shows the level it belongs to, with the item open in the table.
+- [x] Table scroll position and focus follow the selection: going down lands on the heading, and going up lands on the row it came from. Going up from the chart's middle keeps the chart in view instead.
+- [x] On phones the breadcrumb stays below the site header, on one line that scrolls sideways.
 
 ### 4.5 Trend view — `feature/trend-chart`
 
@@ -79,7 +81,7 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 
 - Desktop: chart and table side by side (chart at the start side, so it flips when the dataset is RTL).
 - Mobile: chart above the table, breadcrumb sticky.
-- Loading skeletons for the chart and table.
+- Loading skeletons for the chart and table: moved to phase 6 (decided 2026-12-24). Until datasets load from a server, there is nothing to wait for.
 
 ## Acceptance criteria
 

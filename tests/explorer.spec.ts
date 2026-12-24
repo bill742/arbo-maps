@@ -298,6 +298,147 @@ test.describe("Explorer", () => {
     expect(await redraws("Public Works")).toBe(0);
   });
 
+  test("Verify a jump down several levels plays each one", async ({ page }) => {
+    await importSample(page, "national-budget.csv");
+    // Notes which levels' slices were on screen, and when the table changed.
+    await page.evaluate(() => {
+      const state = window as unknown as { shown: string[] };
+      state.shown = [];
+      const watch = () => {
+        const layers = document.querySelectorAll("figure svg > g > g");
+        const last = layers.length - 1;
+        layers.forEach((layer, index) => {
+          const hidden =
+            index === last
+              ? layer.getAttribute("opacity") === "0"
+              : layer.getAttribute("display") === "none";
+          const name = `${index + 1} of ${layers.length}`;
+          if (!hidden && state.shown.at(-1) !== name) state.shown.push(name);
+        });
+        requestAnimationFrame(watch);
+      };
+      watch();
+    });
+    await page.evaluate(() => {
+      window.location.hash =
+        "#node=health/public-health/disease-prevention/immunization";
+    });
+    await expect(heading(page)).toHaveText("Immunization");
+    await expect(heading(page)).toBeFocused();
+    await expect
+      .poll(() =>
+        page.evaluate(() => (window as unknown as { shown: string[] }).shown)
+      )
+      .toEqual(["1 of 1", "1 of 4", "2 of 4", "3 of 4", "4 of 4"]);
+    // The levels passed are gone, and the slices work.
+    await chart(page)
+      .getByRole("button", { name: /^Childhood vaccines, / })
+      .press("Enter");
+    await expect(table(page).getByText("Row in your file")).toBeVisible();
+    await breadcrumb(page).getByRole("button", { name: "Expenses" }).click();
+    await expect(
+      table(page).getByRole("button", { exact: true, name: "Health" })
+    ).toBeFocused();
+  });
+
+  test("Verify a link to a line item opens it in its level", async ({
+    page,
+  }) => {
+    // More rows than are shown at first, with the item near the end.
+    const rows = Array.from(
+      { length: 800 },
+      (_, index) => `Parks,Item ${index},${index + 1}`
+    );
+    const csv = ["Fund,Item,FY2026", "Roads,Paving,5", ...rows].join("\n");
+    await importCsv(page, "items.csv", Buffer.from(csv));
+    await page.goto("/explore#node=parks/item-700");
+    const expectItem = async () => {
+      await expect(heading(page)).toHaveText("Parks");
+      await expect(breadcrumb(page).getByRole("listitem")).toHaveText([
+        "Total",
+        "Parks",
+      ]);
+      const item = table(page).getByRole("button", {
+        exact: true,
+        name: "Item 700",
+      });
+      await expect(item).toHaveAttribute("aria-expanded", "true");
+      await expect(item).toBeFocused();
+      await expect(item).toBeInViewport();
+      await expect(table(page).getByText("Row in your file")).toBeInViewport();
+      await expect(chart(page)).toBeVisible();
+    };
+    await expectItem();
+    await page.reload();
+    await expectItem();
+  });
+
+  test("Verify going up returns to the row it came from", async ({ page }) => {
+    const rows = Array.from(
+      { length: 80 },
+      (_, index) => `Fund ${index},Part,${index + 1}`
+    );
+    const csv = ["Fund,Item,FY2026", ...rows].join("\n");
+    await importCsv(page, "funds.csv", Buffer.from(csv));
+    const row = table(page).getByRole("button", {
+      exact: true,
+      name: "Fund 70",
+    });
+    await drill(page, "Fund 70");
+    await expect(heading(page)).toBeInViewport();
+
+    await breadcrumb(page).getByRole("button", { name: "Total" }).click();
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+
+    await drill(page, "Fund 70");
+    await page.goBack();
+    await expect(row).toBeFocused();
+    await expect(row).toBeInViewport();
+
+    // From the chart, the chart stays in view instead.
+    await drill(page, "Fund 70");
+    await chart(page)
+      .getByRole("button", { name: /Back to Total/ })
+      .click();
+    await expect(heading(page)).toHaveText("Total");
+    await expect(heading(page)).toBeFocused();
+    await expect(chart(page)).toBeInViewport();
+    await expect(row).not.toBeInViewport();
+  });
+
+  for (const direction of ["ltr", "rtl"] as const) {
+    test(`Verify the breadcrumb stays in view on a phone (${direction})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ height: 700, width: 375 });
+      await importSample(page, "national-budget.csv");
+      if (direction === "rtl") {
+        await page.getByRole("radio", { name: "Right to left" }).click();
+      }
+      await page.evaluate(() => {
+        window.location.hash =
+          "#node=health/public-health/disease-prevention/immunization";
+      });
+      await expect(heading(page)).toHaveText("Immunization");
+      const current = breadcrumb(page).locator("[aria-current]");
+      await table(page).getByRole("button").last().scrollIntoViewIfNeeded();
+      await expect(current).toBeInViewport({ ratio: 0.99 });
+      const header = await page.getByRole("banner").boundingBox();
+      const trail = await breadcrumb(page).boundingBox();
+      if (!header || !trail) throw new Error("Nothing to measure");
+      expect(Math.abs(trail.y - header.height)).toBeLessThan(3);
+      expect(trail.height).toBeLessThan(50);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth
+        )
+      ).toBe(0);
+    });
+  }
+
   test("Verify the whole row is clickable", async ({ page }) => {
     await importSample(page, "town-budget.csv");
     const row = table(page).getByRole("row", { name: /General Fund/ });

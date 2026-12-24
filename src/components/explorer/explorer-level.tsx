@@ -11,19 +11,24 @@ import {
 
 import type { Sort } from "@/lib/budget-rows";
 import { buildDonut, type DonutSlice, OTHER_ID } from "@/lib/donut";
-import type { ExplorerView, ViewChange } from "@/lib/explorer-view";
+import type { Arrival, ExplorerView, ViewChange } from "@/lib/explorer-view";
 import type { DonutHistory } from "@/lib/use-donut-transition";
+import type { BudgetNode } from "@/types/budget";
 
 import BudgetChart from "./budget-chart";
 import BudgetTable from "./budget-table";
 
 interface ExplorerLevelProps {
+  /** How the explorer got to this level. */
+  arrival: Arrival;
   /** The period to compare with, if there is one before the selected one. */
   earlier?: string;
   historyRef: RefObject<DonutHistory | null>;
   levelName: string;
   onSelect: (_change: ViewChange) => void;
   onSortChange: (_sort: Sort | null) => void;
+  /** Goes to the level above from the chart. */
+  onUp: (_change: ViewChange) => void;
   sort: Sort | null;
   view: ExplorerView;
 }
@@ -35,8 +40,10 @@ interface Highlight {
 }
 
 /** Which line items are open. One opened from the chart is scrolled to. */
-const useOpenItems = () => {
-  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
+const useOpenItems = (item?: BudgetNode) => {
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(
+    () => new Set(item ? [item.id] : [])
+  );
   const areaRef = useRef<HTMLDivElement>(null);
   const scrollTo = useRef<string | null>(null);
 
@@ -65,25 +72,34 @@ const useOpenItems = () => {
 
 /**
  * One level of the budget as a chart and a table that work together. Give it a
- * `key` of the tree and node, so each level starts fresh.
+ * `key` of the tree, node and line item, so each level starts fresh.
  * @returns The chart and table, side by side when there's room
  */
 const ExplorerLevel = ({
+  arrival,
   earlier,
   historyRef,
   levelName,
   onSelect,
   onSortChange,
+  onUp,
   sort,
   view,
 }: ExplorerLevelProps) => {
-  const { node, period, trail, tree } = view;
+  const { item, node, period, trail, tree } = view;
   const [otherDepth, setOtherDepth] = useState(0);
   const [highlight, setHighlight] = useState<Highlight | null>(null);
-  const { areaRef, openIds, toggle, toggleFromChart } = useOpenItems();
+  const { areaRef, openIds, toggle, toggleFromChart } = useOpenItems(item);
   const donut = useMemo(
     () => buildDonut({ node, otherDepth, period, tree }),
     [node, otherDepth, period, tree]
+  );
+  const passing = useMemo(
+    () =>
+      arrival.passing.map((passed) =>
+        buildDonut({ node: passed, otherDepth: 0, period, tree })
+      ),
+    [arrival, period, tree]
   );
   const slicesByNode = useMemo(
     () =>
@@ -105,7 +121,7 @@ const ExplorerLevel = ({
     else if (slice.nodes[0].children.length > 0) onSelect({ node: slice.id });
     else toggleFromChart(slice.id);
   };
-  const goUp = parent && (() => onSelect({ node: parent.id }));
+  const goUp = parent && (() => onUp({ node: parent.id }));
   const onHighlightRow = useCallback(
     (id: string | null) => {
       const slice = id === null ? undefined : slicesByNode.get(id);
@@ -133,6 +149,7 @@ const ExplorerLevel = ({
         onPress={pressSlice}
         openIds={openIds}
         parentName={parent?.name}
+        passing={passing}
         period={period}
       />
       <BudgetTable
@@ -148,6 +165,7 @@ const ExplorerLevel = ({
         onToggle={toggle}
         openIds={openIds}
         period={period}
+        revealId={arrival.rowId}
         slicesByNode={slicesByNode}
         sort={sort}
       />

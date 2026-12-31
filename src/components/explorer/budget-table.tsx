@@ -18,6 +18,7 @@ import type { BudgetNode } from "@/types/budget";
 
 import BudgetTableRow from "./budget-table-row";
 import SortHeader from "./sort-header";
+import type { TrendSettings } from "./trend-chart";
 
 /** Rows shown at a time, so a level with thousands of items stays fast. */
 const PAGE_SIZE = 500;
@@ -43,6 +44,7 @@ interface BudgetTableProps {
   slicesByNode: ReadonlyMap<string, DonutSlice>;
   /** Kept by the parent, so it stays the same from level to level. */
   sort: Sort | null;
+  trend: TrendSettings;
 }
 
 /**
@@ -65,6 +67,7 @@ const BudgetTable = ({
   revealId,
   slicesByNode,
   sort,
+  trend,
 }: BudgetTableProps) => {
   const [limit, setLimit] = useState(PAGE_SIZE);
   const rows = useMemo(
@@ -130,6 +133,7 @@ const BudgetTable = ({
                   open={openIds.has(row.node.id)}
                   row={row}
                   showChange={showChange}
+                  trend={trend}
                 />
               );
             })}

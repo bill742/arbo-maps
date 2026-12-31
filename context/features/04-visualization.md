@@ -75,7 +75,11 @@ The table, chart and breadcrumb all read and write this state. Phase 5 deep link
 
 ### 4.5 Trend view — `feature/trend-chart`
 
-- [ ] Bar or line chart of the selected node's values across all periods.
+- [x] Bar chart of the selected node's values across all periods, under the donut. Bars start at 0, and negative amounts go below the line. Bars rather than a line, since most budgets have only two or three periods (decided 2026-12-24).
+- [x] Pressing a bar selects its period, the same as the Period menu. Hovering or focusing one shows its amount and change.
+- [x] Oldest first, whatever the file's order; time runs right to left in RTL datasets. A period with no data keeps its place, marked "No data". With one period there is no chart.
+- [x] With many periods the bars keep a minimum width and the chart scrolls, with the selected period in view. Labels are thinned out.
+- [x] An open line item has the same chart in its details.
 
 ## Layout
 

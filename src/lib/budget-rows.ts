@@ -35,7 +35,13 @@ export const hasNegativeChild = (node: BudgetNode, period?: string) =>
   period !== undefined &&
   node.children.some((child) => (child.values[period] ?? 0) < 0);
 
-const changeOf = (value?: number, earlier?: number) => {
+/**
+ * The difference between two amounts.
+ * @param value - The later amount
+ * @param earlier - The earlier amount
+ * @returns The change, or undefined when either has no data
+ */
+export const changeOf = (value?: number, earlier?: number) => {
   if (value === undefined || earlier === undefined) return undefined;
   // Drops floating-point noise, so 0.3 - 0.1 is 0.2.
   const amount = Number((value - earlier).toPrecision(15));

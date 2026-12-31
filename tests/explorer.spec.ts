@@ -439,6 +439,113 @@ test.describe("Explorer", () => {
     });
   }
 
+  test("Verify the trend chart selects periods", async ({ page }) => {
+    await importSample(page, "town-budget.csv");
+    await drill(page, "General Fund");
+    await drill(page, "Public Works");
+    const trend = page.getByRole("figure", { name: "Public Works over time" });
+    const bar = (name: RegExp) => trend.getByRole("button", { name });
+    await expect(trend.getByRole("button")).toHaveCount(3);
+    await expect(bar(/^FY2026, 1,932,000, change \+/)).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    // Focus shows a period's amount; pressing selects it everywhere.
+    await bar(/^FY2024/).focus();
+    await expect(trend.locator("p")).toContainText("FY2024");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/period=FY2024/);
+    await expect(bar(/^FY2024/)).toHaveAttribute("aria-pressed", "true");
+    await expect(bar(/^FY2024/)).toBeFocused();
+    await expect(page.getByRole("combobox", { name: "Period" })).toHaveText(
+      "FY2024"
+    );
+    await expect(table(page).getByRole("columnheader").nth(1)).toHaveText(
+      "FY2024"
+    );
+    await expect(
+      chart(page).getByRole("button", { name: /^Road Maintenance, 1,200,000/ })
+    ).toBeVisible();
+
+    // A line item has its own, in its details.
+    await table(page).getByRole("button", { name: "Road Maintenance" }).click();
+    await table(page)
+      .getByRole("figure", { name: "Road Maintenance over time" })
+      .getByRole("button", { name: /^FY2025, 1,250,000/ })
+      .click();
+    await expect(page).toHaveURL(/period=FY2025/);
+    await expect(table(page).getByText("Row in your file")).toBeVisible();
+    await page.goBack();
+    await expect(bar(/^FY2024/)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("Verify trends with gaps, negative amounts and one period", async ({
+    page,
+  }) => {
+    // Newest first in the file, oldest first in the chart.
+    const csv = "Fund,2026,2025,2024\nRoads,50,,-20\nParks,10,5,30";
+    await importCsv(page, "gaps.csv", Buffer.from(csv));
+    await table(page).getByRole("button", { name: "Roads" }).click();
+    const roads = page.getByRole("figure", { name: "Roads over time" });
+    for (const [index, name] of [
+      "2024, -20",
+      "2025, No data",
+      "2026, 50",
+    ].entries()) {
+      await expect(roads.getByRole("button").nth(index)).toHaveAccessibleName(
+        name
+      );
+    }
+    await expect(roads.locator("rect")).toHaveCount(2);
+    const boxes = await Promise.all(
+      [0, 1].map((index) => roads.locator("rect").nth(index).boundingBox())
+    );
+    const [negative, positive] = boxes;
+    if (!negative || !positive) throw new Error("The bars have no boxes");
+    expect(negative.y).toBeGreaterThanOrEqual(positive.y + positive.height - 1);
+
+    await page.getByRole("button", { name: "Upload another file" }).click();
+    await importCsv(page, "one.csv", Buffer.from("Fund,2026\nRoads,50"));
+    await expect(chart(page)).toBeVisible();
+    await expect(page.getByRole("figure", { name: /over time/ })).toHaveCount(
+      0
+    );
+  });
+
+  for (const direction of ["ltr", "rtl"] as const) {
+    test(`Verify many periods scroll to the selected one (${direction})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ height: 800, width: 375 });
+      const months = Array.from({ length: 24 }, (_, index) => `M${index + 1}`);
+      const amounts = months.map((_, index) => 100 + index);
+      const csv = `Fund,${months.join(",")}\nRoads,${amounts.join(",")}`;
+      await importCsv(page, "months.csv", Buffer.from(csv));
+      if (direction === "rtl") {
+        await page.getByRole("radio", { name: "Right to left" }).click();
+      }
+      const trend = page.getByRole("figure", { name: "Total over time" });
+      const last = trend.getByRole("button").last();
+      await trend.scrollIntoViewIfNeeded();
+      await expect(last).toHaveAttribute("aria-pressed", "true");
+      await expect(last).toBeInViewport({ ratio: 0.99 });
+      await expect(trend.getByRole("button").first()).not.toBeInViewport();
+      const [previous, selected] = await Promise.all([
+        trend.getByRole("button").nth(22).boundingBox(),
+        last.boundingBox(),
+      ]);
+      if (!previous || !selected) throw new Error("The bars have no boxes");
+      expect(selected.x > previous.x).toBe(direction === "ltr");
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth
+        )
+      ).toBe(0);
+    });
+  }
+
   test("Verify the whole row is clickable", async ({ page }) => {
     await importSample(page, "town-budget.csv");
     const row = table(page).getByRole("row", { name: /General Fund/ });
@@ -503,7 +610,7 @@ test.describe("Explorer", () => {
     await drill(page, "General Fund");
     await page.getByRole("radio", { name: "Revenue" }).click();
     await expect(heading(page)).toHaveText("Revenue");
-    await expect(page.getByText("22,187,000")).toBeVisible();
+    await expect(page.getByText("22,187,000").first()).toBeVisible();
     await expect(page).toHaveURL(/\/explore#type=revenue$/);
   });
 

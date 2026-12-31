@@ -111,7 +111,7 @@ const BudgetChart = ({
   return (
     <figure
       aria-label="Budget chart"
-      className="space-y-3 outline-none"
+      className="w-full space-y-3 outline-none"
       ref={figureRef}
       tabIndex={-1}
     >

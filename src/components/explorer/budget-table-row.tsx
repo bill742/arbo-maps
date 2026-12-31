@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import Amount, { Change, Share } from "./amount";
 import LineItemDetails from "./line-item-details";
 import { sliceBackground } from "./slice-colors";
+import type { TrendSettings } from "./trend-chart";
 
 interface BudgetTableRowProps {
   /** The color of its slice; undefined with a slice means "Other". */
@@ -24,6 +25,7 @@ interface BudgetTableRowProps {
   row: BudgetRow;
   /** Whether there is an earlier period to compare with. */
   showChange: boolean;
+  trend: TrendSettings;
 }
 
 /** The ::after covers the row, so all of it is clickable. */
@@ -45,6 +47,7 @@ const BudgetTableRow = ({
   open,
   row,
   showChange,
+  trend,
 }: BudgetTableRowProps) => {
   const detailsId = useId();
   const { change, node, share, value } = row;
@@ -126,7 +129,7 @@ const BudgetTableRow = ({
             className="px-4 pt-1 pb-4 whitespace-normal"
             colSpan={showChange ? 4 : 3}
           >
-            <LineItemDetails node={node} />
+            <LineItemDetails node={node} trend={trend} />
           </TableCell>
         </TableRow>
       )}

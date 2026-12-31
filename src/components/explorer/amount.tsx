@@ -1,16 +1,10 @@
 import type { BudgetChange } from "@/lib/budget-rows";
-import { formatAmount, formatShare } from "@/lib/format-amount";
-
-const CHANGE_FORMAT = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-  signDisplay: "exceptZero",
-});
-const CHANGE_RATIO_FORMAT = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 1,
-  minimumFractionDigits: 1,
-  signDisplay: "exceptZero",
-  style: "percent",
-});
+import {
+  formatAmount,
+  formatChange,
+  formatChangeRatio,
+  formatShare,
+} from "@/lib/format-amount";
 
 /** Stands in for a value that can't be worked out. */
 const NotAvailable = () => (
@@ -65,10 +59,10 @@ export const Change = ({ value }: { value?: BudgetChange }) =>
     <NotAvailable />
   ) : (
     <span className="tabular-nums" dir="ltr">
-      {CHANGE_FORMAT.format(value.amount)}
+      {formatChange(value.amount)}
       {value.ratio !== undefined && (
         <span className="text-muted-foreground">
-          {` (${CHANGE_RATIO_FORMAT.format(value.ratio)})`}
+          {` (${formatChangeRatio(value.ratio)})`}
         </span>
       )}
     </span>

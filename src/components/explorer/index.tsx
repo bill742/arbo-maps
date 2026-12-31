@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import type { Sort } from "@/lib/budget-rows";
 import { setDataset } from "@/lib/dataset-storage";
 import { treeKeys, type ViewChange } from "@/lib/explorer-view";
-import { previousPeriod } from "@/lib/periods";
+import { oldestFirst, previousPeriod } from "@/lib/periods";
 import { useArrival, useLanding } from "@/lib/use-arrival";
 import type { DonutHistory } from "@/lib/use-donut-transition";
 import { useExplorerState } from "@/lib/use-explorer-state";
@@ -38,6 +38,7 @@ const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
   const [sort, setSort] = useState<Sort | null>(null);
   const donutHistoryRef = useRef<DonutHistory | null>(null);
   const { direction, levelNames, periods } = dataset.meta;
+  const timeline = useMemo(() => oldestFirst(periods), [periods]);
 
   const setDirection = (next: DisplayDirection) => {
     setDataset({ ...dataset, meta: { ...dataset.meta, direction: next } });
@@ -96,6 +97,7 @@ const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
             </div>
             <ExplorerLevel
               arrival={arrival}
+              direction={direction}
               earlier={previousPeriod(periods, view.period)}
               historyRef={donutHistoryRef}
               key={`${view.tree}:${view.node.id}:${view.item?.id}`}
@@ -103,6 +105,7 @@ const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
               onSelect={select}
               onSortChange={setSort}
               onUp={goUp}
+              periods={timeline}
               sort={sort}
               view={view}
             />

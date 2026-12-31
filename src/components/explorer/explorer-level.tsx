@@ -13,14 +13,16 @@ import type { Sort } from "@/lib/budget-rows";
 import { buildDonut, type DonutSlice, OTHER_ID } from "@/lib/donut";
 import type { Arrival, ExplorerView, ViewChange } from "@/lib/explorer-view";
 import type { DonutHistory } from "@/lib/use-donut-transition";
-import type { BudgetNode } from "@/types/budget";
+import type { BudgetNode, DisplayDirection } from "@/types/budget";
 
 import BudgetChart from "./budget-chart";
 import BudgetTable from "./budget-table";
+import TrendChart from "./trend-chart";
 
 interface ExplorerLevelProps {
   /** How the explorer got to this level. */
   arrival: Arrival;
+  direction: DisplayDirection;
   /** The period to compare with, if there is one before the selected one. */
   earlier?: string;
   historyRef: RefObject<DonutHistory | null>;
@@ -29,6 +31,8 @@ interface ExplorerLevelProps {
   onSortChange: (_sort: Sort | null) => void;
   /** Goes to the level above from the chart. */
   onUp: (_change: ViewChange) => void;
+  /** Every period, oldest first. */
+  periods: string[];
   sort: Sort | null;
   view: ExplorerView;
 }
@@ -77,12 +81,14 @@ const useOpenItems = (item?: BudgetNode) => {
  */
 const ExplorerLevel = ({
   arrival,
+  direction,
   earlier,
   historyRef,
   levelName,
   onSelect,
   onSortChange,
   onUp,
+  periods,
   sort,
   view,
 }: ExplorerLevelProps) => {
@@ -110,6 +116,10 @@ const ExplorerLevel = ({
       ),
     [donut]
   );
+  const trend = useMemo(
+    () => ({ direction, onSelect, period, periods }),
+    [direction, onSelect, period, periods]
+  );
   const parent = trail.at(-2);
 
   const openOther = (depth: number) => {
@@ -135,23 +145,26 @@ const ExplorerLevel = ({
       className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]"
       ref={areaRef}
     >
-      <BudgetChart
-        donut={donut}
-        highlightedId={highlight?.sliceId ?? null}
-        historyRef={historyRef}
-        node={node}
-        onBack={
-          donut.otherDepth > 0 ? () => openOther(donut.otherDepth - 1) : goUp
-        }
-        onHighlight={(sliceId) =>
-          setHighlight(sliceId === null ? null : { from: "chart", sliceId })
-        }
-        onPress={pressSlice}
-        openIds={openIds}
-        parentName={parent?.name}
-        passing={passing}
-        period={period}
-      />
+      <div className="flex flex-col items-center gap-8">
+        <BudgetChart
+          donut={donut}
+          highlightedId={highlight?.sliceId ?? null}
+          historyRef={historyRef}
+          node={node}
+          onBack={
+            donut.otherDepth > 0 ? () => openOther(donut.otherDepth - 1) : goUp
+          }
+          onHighlight={(sliceId) =>
+            setHighlight(sliceId === null ? null : { from: "chart", sliceId })
+          }
+          onPress={pressSlice}
+          openIds={openIds}
+          parentName={parent?.name}
+          passing={passing}
+          period={period}
+        />
+        <TrendChart node={node} settings={trend} />
+      </div>
       <BudgetTable
         earlier={earlier}
         highlightedSliceId={
@@ -168,6 +181,7 @@ const ExplorerLevel = ({
         revealId={arrival.rowId}
         slicesByNode={slicesByNode}
         sort={sort}
+        trend={trend}
       />
     </div>
   );

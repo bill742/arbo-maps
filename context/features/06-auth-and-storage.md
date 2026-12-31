@@ -63,7 +63,7 @@ The full diagram is in [`project-overview.md`](../project-overview.md#database-m
 ### 6.4 Sharing — `feature/share-dataset` (not in the spec: confirm before building)
 
 - [ ] Toggle a dataset between private and "anyone with the link". Copy link with a toast.
-- [ ] Deep links from phase 5 now work for saved datasets.
+- [ ] "Copy link" in the explorer copies the current view (moved from phase 5). The view is already in the URL, so it opens the same level, period and item.
 
 ### 6.5 Privacy update — `chore/privacy-uploads`
 

@@ -1,8 +1,8 @@
-# Phase 5: Search, Deep Links and Export
+# Phase 5: Search and Export
 
 ## Status
 
-Not started
+In progress
 
 ## Goals
 
@@ -13,23 +13,23 @@ This phase completes the **MVP**.
 
 ## Decisions
 
-- **Search engine.** Recommended: a simple in-memory index (normalized name, description and code, with accent and case folding) built when the dataset loads. Add a fuzzy-search library only if simple matching proves too weak.
+- ✅ **Search engine (decided 2026-12-30).** A simple in-memory index (normalized name, description and code, with accent and case folding). It is built on the first search. No library: with 40,000 rows, the first letter takes about 150 ms and the rest under 20 ms. Add a fuzzy-search library only if simple matching proves too weak.
 - **What "download a copy of the CSV" means.** Recommended: offer both the original file as uploaded and a CSV export of the current view (current node and its descendants). Confirm.
 
 ## Sub-features
 
 ### 5.1 Search — `feature/search`
 
-- [ ] Search box in the explorer header, opened with `/` or `Ctrl/Cmd+K`.
-- [ ] Results show the name, full path (breadcrumb style) and value for the selected period. Matching text highlighted.
-- [ ] Choosing a result sets the explorer path (phase 4 state), so the chart drills down to it and the row is highlighted.
-- [ ] Keyboard navigation through the results. Screen reader announcements for the result count.
-- [ ] Works with RTL text and non-Latin scripts.
+- [x] Search box in the explorer, above its controls, opened with `/` or `Ctrl/Cmd+K`.
+- [x] Searches names, codes and descriptions in every tree. Every word has to appear, in any order, and can also be in the names of the levels above. No typo correction.
+- [x] Results show the name, full path (breadcrumb style) and value for the selected period. Matching text highlighted. Names that start with the search come first, then the largest amounts. The first 20 are listed, with a count of the rest.
+- [x] Choosing a result sets the explorer path (phase 4 state), so the chart drills down to it. A line item opens in its level, with its details showing.
+- [x] Keyboard navigation through the results. Screen reader announcements for the result count.
+- [x] Works with RTL text and non-Latin scripts. Accents and case don't matter.
 
-### 5.2 Shareable links — `feature/deep-links` (not in the spec: confirm before building)
+### 5.2 Shareable links
 
-- [ ] "Copy link" button that copies the current URL, with a toast.
-- [ ] Note: until phase 6, a link only works in the same browser session because the data is not stored on a server. Show this clearly (for example, "Links work after you save this dataset", from phase 6).
+Moved to phase 6 (decided 2026-12-30), see [6.4](06-auth-and-storage.md). It isn't in the spec, and until datasets are saved a link only works in the browser tab that holds the file.
 
 ### 5.3 CSV export — `feature/csv-export`
 

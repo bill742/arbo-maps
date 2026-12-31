@@ -46,12 +46,14 @@ const findRow = (area: HTMLElement | null, id: string) => {
  * alone while it is on something else, such as a control.
  * @param arrival - From `useArrival`
  * @param areaRef - The element that holds the heading and the table
+ * @param visit - Goes up to land again on the level already shown
  * @returns A ref for the heading, and `stayPut`, called before a change that
  *   shouldn't scroll
  */
 export const useLanding = (
   arrival: Arrival,
-  areaRef: RefObject<HTMLElement | null>
+  areaRef: RefObject<HTMLElement | null>,
+  visit: number
 ) => {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const staying = useRef(false);
@@ -68,11 +70,11 @@ export const useLanding = (
       if (isFree) row?.querySelector("button")?.focus({ preventScroll: true });
       details?.scrollIntoView({ block: "nearest" });
       row?.scrollIntoView({ block: "nearest" });
-    } else if (arrival.moved && isFree) {
+    } else if ((arrival.moved || visit > 0) && isFree) {
       heading?.focus({ preventScroll: true });
       if (!stays) heading?.scrollIntoView({ block: "nearest" });
     }
-  }, [areaRef, arrival]);
+  }, [areaRef, arrival, visit]);
 
   const stayPut = () => {
     staying.current = true;

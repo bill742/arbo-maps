@@ -549,6 +549,10 @@ test.describe("Explorer", () => {
   test("Verify the whole row is clickable", async ({ page }) => {
     await importSample(page, "town-budget.csv");
     const row = table(page).getByRole("row", { name: /General Fund/ });
+    // In the middle, clear of the header and the toast.
+    await row.evaluate((element) =>
+      element.scrollIntoView({ block: "center" })
+    );
     const box = await row.boundingBox();
     if (!box) throw new Error("The row has no box");
     await page.mouse.click(box.x + box.width - 20, box.y + box.height / 2);

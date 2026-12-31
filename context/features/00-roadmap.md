@@ -21,7 +21,7 @@ Build a working product **without a backend first**. Phases 1 to 5 run entirely 
 | 2   | [CSV format and data model](02-csv-format-and-data-model.md)     | 1          | No                           |
 | 3   | [Import, conversion and validation](03-import-and-validation.md) | 2          | No (Yes if Python is chosen) |
 | 4   | [Visualization and drill-down](04-visualization.md)              | 3          | No                           |
-| 5   | [Search, deep links and export](05-search-and-export.md)         | 4          | No                           |
+| 5   | [Search and export](05-search-and-export.md)                     | 4          | No                           |
 | 6   | [Accounts, auth and storage](06-auth-and-storage.md)             | 5          | Yes                          |
 | 7   | [Freemium tiers and billing](07-monetization.md)                 | 6          | Yes                          |
 | 8   | [Pro features: themes and AI summaries](08-pro-features.md)      | 7          | Yes                          |

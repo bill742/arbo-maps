@@ -1,6 +1,6 @@
 # Current Feature
 
-**Phase 4: Visualization and Drill-Down.** An imported dataset opens as a table and a chart that stay in sync, and clicking either one drills down. Full plan: [`features/04-visualization.md`](features/04-visualization.md).
+**Phase 5: Search and Export.** Find any item in a dataset and jump straight to it, and download the data as CSV. This completes the MVP. Full plan: [`features/05-search-and-export.md`](features/05-search-and-export.md).
 
 ## Status
 
@@ -8,33 +8,25 @@ In progress
 
 ## Goals
 
-Decide before writing code:
-
-- [x] Charting: D3 modules with React rendering the SVG (decided 2026-12-22)
-- [x] Chart types in the MVP: donut and trend chart, no sunburst (decided 2026-12-22)
-- [x] Negative amounts are left out of the donut, with a note; the table shows them (decided 2026-12-22)
-
 Sub-features (one branch and PR each):
 
-- [x] **4.1 Explorer state** (`feature/explorer-state`): URL state, breadcrumb, period and type controls, direction switch, and a basic table to drill down with
-- [x] **4.2 Drill-down table** (`feature/budget-table`): share, change, sorting, and line item details
-- [x] **4.3 Donut chart** (`feature/budget-chart`): slices that drill down, highlight with the table, and group small items as "Other"
-- [x] **4.4 Deep drill sync** (`feature/drill-sync`): jumps play through each level, links to line items open in their level, and focus and scroll follow
-- [ ] **4.5 Trend view** (`feature/trend-chart`, in progress)
+- [ ] **5.1 Search** (`feature/search`, in progress)
+- [ ] **5.3 CSV export** (`feature/csv-export`): confirm first what "download a copy of the CSV" covers
+
+5.2, shareable links, moved to phase 6 (decided 2026-12-30).
 
 Acceptance criteria:
 
-- Table, chart and breadcrumb always show the same node
-- Reloading a URL restores the exact view, and the back button steps back through it
-- Works with 6 levels and with 200+ children at one level without lag
+- Any node in every sample dataset can be found by name and opened in two interactions or fewer
+- Re-uploading an exported CSV gives the same tree
 - Axe passes, and everything works by keyboard
 - `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build` and `pnpm test` pass; the react-doctor score does not drop
 
 ## Notes
 
 - Until phase 6, a URL only works in the browser tab that holds the dataset. Opened anywhere else, `/explore` shows the upload step
-- The axe scan of the review step is still skipped in Firefox; it was retried in 4.1 (see the roadmap's [Known issues](features/00-roadmap.md#known-issues-to-revisit))
-- Checked against `project-spec.md`: tables and pie charts, clicking through data, and LTR and RTL layouts are all in the spec
+- The axe scans of the review step and the explorer are still skipped in Firefox (see the roadmap's [Known issues](features/00-roadmap.md#known-issues-to-revisit))
+- Checked against `project-spec.md`: search and downloading a copy of the CSV are both in the spec
 
 ## History
 
@@ -59,3 +51,5 @@ Acceptance criteria:
 - 4.2: share, change, sorting and line item details in the budget table, [bill742/arbo-maps#35](https://github.com/bill742/arbo-maps/pull/35)
 - 4.3: donut chart linked to the budget table; chart palette reordered for color blindness, [bill742/arbo-maps#36](https://github.com/bill742/arbo-maps/pull/36)
 - 4.4: chart, table and breadcrumb follow deep selections; breadcrumb stays in view on phones, [bill742/arbo-maps#37](https://github.com/bill742/arbo-maps/pull/37)
+- 4.5: trend chart across periods; js-yaml security update, [bill742/arbo-maps#38](https://github.com/bill742/arbo-maps/pull/38)
+- **Phase 4 complete** (2026-12-30): visualization and drill-down, [`features/04-visualization.md`](features/04-visualization.md)

@@ -6,6 +6,7 @@ import type { Sort } from "@/lib/budget-rows";
 import { setDataset } from "@/lib/dataset-storage";
 import { treeKeys, type ViewChange } from "@/lib/explorer-view";
 import { oldestFirst, previousPeriod } from "@/lib/periods";
+import type { SearchResult } from "@/lib/search";
 import { useArrival, useLanding } from "@/lib/use-arrival";
 import type { DonutHistory } from "@/lib/use-donut-transition";
 import { useExplorerState } from "@/lib/use-explorer-state";
@@ -16,6 +17,7 @@ import Breadcrumb from "./breadcrumb";
 import ExplorerControls from "./explorer-controls";
 import ExplorerHeader from "./explorer-header";
 import ExplorerLevel from "./explorer-level";
+import ExplorerSearch from "./explorer-search";
 
 interface ExplorerProps {
   dataset: BudgetDataset;
@@ -33,8 +35,10 @@ interface ExplorerProps {
 const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
   const { select, view } = useExplorerState(dataset);
   const arrival = useArrival(view);
+  // Counts searches for what is already shown, to go back to it.
+  const [visit, setVisit] = useState(0);
   const areaRef = useRef<HTMLElement>(null);
-  const { headingRef, stayPut } = useLanding(arrival, areaRef);
+  const { headingRef, stayPut } = useLanding(arrival, areaRef, visit);
   const [sort, setSort] = useState<Sort | null>(null);
   const donutHistoryRef = useRef<DonutHistory | null>(null);
   const { direction, levelNames, periods } = dataset.meta;
@@ -50,11 +54,23 @@ const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
     select(change);
   };
 
+  const openResult = ({ node, tree }: SearchResult) => {
+    const isShown =
+      tree === view?.tree && node.id === (view.item ?? view.node).id;
+    if (isShown) setVisit(visit + 1);
+    else select({ node: node.id, ...(tree !== view?.tree && { tree }) });
+  };
+
   return (
     <div className="space-y-8">
       <ExplorerHeader dataset={dataset} onStartOver={onStartOver} />
       {view ? (
         <>
+          <ExplorerSearch
+            dataset={dataset}
+            onChoose={openResult}
+            period={view.period}
+          />
           <ExplorerControls
             direction={direction}
             onDirectionChange={setDirection}
@@ -100,7 +116,7 @@ const Explorer = ({ dataset, onStartOver }: ExplorerProps) => {
               direction={direction}
               earlier={previousPeriod(periods, view.period)}
               historyRef={donutHistoryRef}
-              key={`${view.tree}:${view.node.id}:${view.item?.id}`}
+              key={`${view.tree}:${view.node.id}:${view.item?.id}:${visit}`}
               levelName={levelNames[view.node.level] ?? "Name"}
               onSelect={select}
               onSortChange={setSort}
